@@ -1,0 +1,5 @@
+**
+!Dockerfile
+!web/
+!web/**
+!server.cjs

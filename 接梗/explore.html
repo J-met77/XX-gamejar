@@ -1,0 +1,191 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>接梗 · 单人模式</title>
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="mobile.css">
+<body>
+<section class="splash" id="splash" aria-label="游戏开屏">
+<div class="splash-content"><small>日常速通群 · 互动故事</small><h1>接梗</h1><p>展示结束以后，故事才刚开始。</p><p class="splash-hint">你刚转进这个专业，被拉进一个热热闹闹的班级群。有人说，上学期有个女生，被这群人的玩笑开到转了宿舍。<br>有的人是串着玩，有的人，是故意串。<br>笑归笑——看清楚每一个人。</p>
+<button id="start" type="button">开始探索</button><button id="chapter-open" type="button" class="secondary">选择章节</button></div>
+</section>
+<section class="intro" id="intro" aria-label="开场剧情">
+<div class="showcase-cg"></div>
+<div class="assignment-bg"></div>
+<img class="intro-person manager" src="宿管.png" alt="">
+<img class="intro-person student" src="沈以.png" alt="">
+<div class="intro-phone" id="intro-phone">
+<div class="phone-status"><span id="phone-status-time">19:02</span><span>●●●　Wi‑Fi　▰</span></div>
+<div class="phone-lock" id="phone-lock">
+<div class="lock-time">19:02</div>
+<div class="lock-date">转专业第 7 天 · 9月6日 周五</div>
+<div class="lock-notice"><small>微信　19:02</small><strong>你已被拉入新群聊</strong><p>宿舍长邀请你加入「日常速通群」</p></div></div>
+<div class="phone-chat" id="phone-chat" hidden>
+<div class="chat-head" id="chat-head">
+<button class="chat-back" id="chat-back" aria-label="返回联系人"><span>‹</span><b class="unread-badge" id="back-unread" hidden>①</b></button><span id="chat-title">日常速通群（6）</span><span class="head-menu">···</span></div>
+<div class="contacts-list" id="contacts-list" hidden>
+<div class="contacts-label">我的联系人</div>
+<button class="contact-row" id="contact-group"><span class="contact-avatar" style="background:#6e9c78">群</span><span class="contact-info"><b>日常速通群（6）</b><small>查看群聊记录</small></span><span class="contact-unread" id="group-unread" hidden></span></button>
+<button class="contact-row" id="contact-jiangli" hidden><span class="contact-avatar">梨</span><span class="contact-info"><b>江梨</b><small>哈哈潜水分是潜不久的，这个群没人憋得住</small></span><span class="contact-unread" id="contact-unread">1</span></button></div>
+<div class="chat-log" id="chat-log"></div>
+<div class="action-card" id="action-card">
+<div class="action-head"><span>限时行动</span><span class="action-clock" id="action-clock">10</span></div>
+<div class="action-options">
+<button type="button" data-choice="photo">发张照片糊弄一下</button>
+<button type="button" data-choice="dive">“刚转来的，先潜水分”</button>
+<button type="button" data-choice="silent">已读不回</button></div></div>
+<div class="quick-reply action-options" id="quick-reply" hidden>
+<button type="button" id="reply-thanks">谢谢</button></div>
+<div class="food-actions" hidden><span class="countdown" id="food-clock">10 秒</span>
+<div class="food-options">
+<button data-food="join">哈哈土豆丝确实好吃</button>
+<button data-food="deflect">可能是肠胃不舒服才吃清淡的吧</button>
+<button data-food="mark">沉默标记</button>
+<button data-food="receipt">指出图片里的胃药小票</button></div></div>
+<div class="assignment-actions" hidden></div>
+<div class="phone-input" id="phone-input"><span>发送消息…</span></div>
+<div class="wechat-toast" id="wechat-toast" hidden><span class="toast-mark">微</span><span class="toast-copy"><b>江梨</b><small>哈哈潜水分是潜不久的，这个群没人憋得住</small></span><span class="toast-app">微信</span></div></div></div>
+<div class="cg-narration" hidden></div>
+<div class="chapter-black"><small>五天后</small><strong>9 月 13 日 · 周五</strong><small>课程展示日</small></div>
+<div class="intro-dialogue" id="intro-dialogue">
+<div class="intro-speaker" id="intro-speaker">宿管</div>
+<div class="intro-text" id="intro-text"></div>
+<div class="tap-tip">点击任意处继续　›</div></div>
+<button type="button" class="phone-continue" id="phone-continue">继续剧情</button>
+</section>
+<main class="scene">
+<div class="heading"><small>接梗 / 交互样板</small><h1>展示结束以后</h1><p>教学楼 · 302 教室</p></div>
+<div class="scene-art">
+<button class="window" id="door" aria-label="从右侧门离开，打开地图"><span>门 · 地图</span></button>
+<button class="hotspot" id="ev9">课桌柜筒</button>
+<button class="hotspot" id="ev10">讲台电脑</button>
+<button class="hotspot" id="ev11">后排垃圾桶</button>
+<button class="hotspot" id="ev13">留在桌面的手机</button>
+<button class="cafeteria-spot" id="ev1">江梨的餐盘</button>
+<button class="cafeteria-spot" id="ev2">扣在桌上的手机</button>
+<button class="dorm-spot" id="ev4">公告栏</button>
+<button class="dorm-spot" id="ev5">长椅上的笔记本</button>
+<button class="dorm-spot" id="ev15">门口的外卖袋</button>
+<button class="dorm-spot" id="ev17">某扇门下</button>
+<button class="library-spot" id="ev18">桌角的转宿舍申请表</button>
+<button class="library-spot" id="ev19">笔记本夹层</button>
+<button class="library-spot" id="ev20">借阅单</button>
+</div>
+<section class="scene-items" aria-label="可调查物件"><h2>可调查物件</h2><div id="scene-items"></div></section>
+<div class="bottom">点击物件检查。右下角打开手机。<br>当前为本地交互样板，消息不会发送给其他玩家。</div>
+</main>
+<section class="map" id="map"><small>日常速通群 / 场景地图</small>
+<h2>你要去哪里？</h2>
+<div class="map-art" aria-hidden="true"></div>
+<div class="places">
+<button data-place="教室">教学楼 · 302 教室<small>展示刚结束，桌上还留着纸。</small></button>
+<button data-place="食堂">食堂<small>晚饭时间，聊天记录之外的现场。</small></button>
+<button data-place="宿舍走廊">宿舍走廊<small>楼道公告栏和门口的杂物。</small></button>
+<button data-place="图书馆">图书馆<small>她最后一次坐的角落。</small></button></div>
+</section>
+<button class="launcher" id="launch" aria-label="打开手机">▯<span id="badge">2</span></button>
+<section class="phone" id="phone" aria-label="随身手机">
+<div class="bar" id="handle"><span>拖动这里移动手机</span>
+<div>
+<button id="expand" aria-label="放大手机">□</button>
+<button id="close" aria-label="收起手机">−</button></div></div>
+<h2>日常速通群 · 模拟聊天</h2>
+<div class="messages" id="messages"></div>
+<form class="compose" id="compose">
+<input id="draft" aria-label="输入消息" placeholder="输入消息……" maxlength="500">
+<button>发送</button></form>
+</section>
+<dialog id="plus-invite" aria-labelledby="plus-title">
+<small>周五 23:30　群聊邀请</small>
+<h2 id="plus-title">“顾晏”邀请你加入【速通plus】</h2>
+<p>你现在听得到他们怎么聊她了。代价，以后再算。</p>
+<form method="dialog"><button id="plus-enter">查看群聊</button></form>
+</dialog>
+<dialog id="detail"><small>物件检查</small>
+<h2 id="title"></h2><p id="description"></p>
+<menu>
+<button id="share">收集这条证据</button>
+<button id="hand-shot" hidden>把时间线截图递给江梨</button>
+<button id="inspect-leak" hidden>放大截图角落</button>
+<button id="dismiss">放回原处</button></menu>
+</dialog>
+<dialog class="meal-view" id="meal-view">
+<img id="meal-enlarged" alt="餐盘照片">
+<button type="button" id="meal-close">关闭</button>
+</dialog>
+<button id="speed-chip" type="button" title="剧情播放速度（倒计时不加速）" hidden>▶ 1x</button>
+<section class="investigation-intro" hidden>
+<div class="investigation-card">
+<h2>现在是你的自由活动时间</h2><p id="investigation-intro-text">回看聊天，走访地点，寻找证据。<br>看完之后，做出你的判断。</p>
+<button type="button" id="investigation-start">开始搜证</button></div>
+</section>
+<div class="investigation-ui" hidden>
+<button type="button" id="investigation-map">返回地图</button>
+<button type="button" id="investigation-evidence">已收集证据（0）</button>
+<button type="button" id="arch-open">群聊考古</button>
+<button type="button" id="link-board">证据连线板</button>
+<button type="button" id="investigation-judge">进入指认</button>
+<button type="button" id="mobile-chat">查看手机</button></div>
+<section class="judgement-screen" hidden>
+<div class="judgement-layout">
+<div class="judgement-panel">
+<h2>你觉得发生了什么？<span class="judgement-clock" id="judgement-clock"></span></h2><p>选择你要提交的判断。证据会列在右边，系统不会替你判定对错。<br>群里在等你表态——倒计时走完仍未提交，也是一种回答。</p>
+<button class="accusation-option" type="button" data-accuse="jiang">① 江梨只是有点敏感</button>
+<button class="accusation-option" type="button" data-accuse="guyan">② 顾晏在推动这一切</button>
+<button class="accusation-option" type="button" data-accuse="wudi-song">③ 吴迪／宋璐是主要推手</button>
+<div class="judgement-actions">
+<button type="button" id="judgement-back">继续搜证</button>
+<button type="button" class="primary" id="judgement-submit" disabled>提交判断</button></div></div>
+<div class="judgement-panel"><h3>你找到的证据 <span id="evidence-count">0</span></h3><p>以下是你在场景、聊天与考古中亲手留下的记录。</p><ul id="judgement-evidence"></ul></div></div>
+</section>
+<section class="ending-screen" hidden>
+<div class="investigation-card"><small class="ending-kind" id="ending-kind"></small>
+<h2 id="ending-title"></h2>
+<div class="ending-body" id="ending-body"></div>
+<div class="ending-mono" id="ending-mono"></div>
+<div class="ending-actions">
+<button type="button" id="ending-back">回到指认</button>
+<button type="button" id="ending-restart">重新开始</button></div></div>
+</section>
+<section class="arch-panel" hidden>
+<div class="arch-card">
+<h2>群聊考古</h2><p class="arch-note">会话可以撤回，搜索记录不会撒谎。搜一个梗＝找它的“第一现场”（最早说这句话的人＋时间戳）。逐词检索，互不自动互证——每条原始定义单独看都无害。</p>
+<div class="arch-chips" id="arch-chips"></div>
+<div class="arch-search">
+<input id="arch-input" aria-label="考古关键词" maxlength="12" placeholder="输入关键词…">
+<button id="arch-go" type="button">检索</button></div>
+<div class="arch-results" id="arch-results"></div>
+<button class="arch-close" type="button" id="arch-close">收起</button></div>
+</section>
+<section class="link-panel" hidden>
+<div class="link-card">
+<h2>证据连线板<span class="link-progress" id="link-progress">已验证 0 / 10</span></h2><p class="arch-note">连线板只校验时间逻辑——它不知道真相。把两到三条记录放进对比槽校验；成立时会存下“连线结论”卡，计入你的证据链。拿不准就点「提示连线」。</p>
+<div class="link-slots" id="link-slots">（尚未放入记录）</div>
+<div class="link-pool" id="link-pool"></div>
+<div class="link-actions">
+<button type="button" class="primary" id="link-check" disabled>校验时间线</button>
+<button type="button" id="link-hint">提示连线</button>
+<button type="button" id="link-clear">清空</button>
+<button type="button" class="link-close" id="link-close">收起</button></div>
+<div class="link-result" id="link-result"></div></div>
+</section>
+<section class="phone-panel" hidden>
+<div class="phone-card">
+<div class="phone-tabs" id="phone-tabs"></div>
+<div id="phone-thread-view"></div>
+<div class="phone-foot"><small>聊天记录只读。会话可以撤回，但你看到的都还在。</small>
+<button class="arch-close" type="button" id="phone-close" style="margin-top:0">收起</button></div></div>
+</section>
+<section class="chapter-panel" hidden>
+<div class="chapter-card">
+<h2>选择章节</h2><p class="arch-note">从任意一幕开始重温剧情，之后会自然推进到结局。每个节点按“典型路线”预置数值与聊天记录；限时表态依旧需要你在 10 秒内反应。</p>
+<div class="chapter-list" id="chapter-list"></div>
+<button class="arch-close" type="button" id="chapter-close">收起</button></div>
+</section>
+<script src="chat.js"></script>
+<script src="food-scene.js"></script>
+<script src="assignment-scene.js"></script>
+<script src="night-and-showcase.js"></script>
+<script src="aftermath-scene.js"></script>
+<script src="investigation-flow.js"></script>
+<script src="archaeology-flow.js"></script>
+<script src="chapter-select.js"></script>
+</body>
+</html>

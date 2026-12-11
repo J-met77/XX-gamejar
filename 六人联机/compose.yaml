@@ -1,0 +1,25 @@
+services:
+  room:
+    build: .
+    restart: unless-stopped
+    environment:
+      ICE_SERVERS: '${ICE_SERVERS:-[]}'
+    expose:
+      - "8765"
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      GAME_DOMAIN: "${GAME_DOMAIN:?Set GAME_DOMAIN in .env}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - room
+volumes:
+  caddy_data:
+  caddy_config:

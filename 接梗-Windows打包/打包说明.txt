@@ -1,0 +1,21 @@
+《接梗》Windows x64 版
+
+直接双击同级目录「接梗」里的「接梗.exe」。分发游戏时只需要复制这一个文件。原有 explore.html 仍可独立使用。
+适用环境为 Windows 10/11 x64，需有 .NET Framework 4.6.2 或更高版本及 Microsoft Edge WebView2 运行时。
+游戏内容内嵌在程序中。正常运行时会在当前用户的 %LOCALAPPDATA%\JieGeng 下保存 WebView2 加载器和浏览器缓存。
+本地编译的 EXE 没有代码签名。
+
+修改游戏之后重新打包
+
+1. 在 Windows 上打开 PowerShell，进入本说明所在目录。
+2. 准备 Microsoft.Web.WebView2 1.0.4370.26 的 NuGet 包并解压，包根目录应包含 lib、runtimes、LICENSE.txt 和 NOTICE.txt。
+3. 执行 .\Build.ps1 -Sdk '解压后的包根目录' ，输出文件为 ..\接梗\接梗.exe 。如使用默认 NuGet 缓存路径，可省略 -Sdk 参数。编译前请先退出游戏。
+4. 如需重建图标，先运行 .\Icon.ps1 。图标已提供，平时无需重建。
+5. 自检时把接梗.exe 复制到空目录，在该目录下执行以下 PowerShell 命令。
+
+$p = Start-Process -FilePath '.\接梗.exe' -ArgumentList '--self-test' -WorkingDirectory $PWD.Path -WindowStyle Hidden -PassThru -Wait
+$p.ExitCode
+Get-Content .\self-test.log -Encoding UTF8
+
+退出码 0 且日志出现三项 PASS 表示自检通过。CheckData 仅为独立自检的运行缓存。自检用的图片列表在编译时根据游戏资源生成。
+Microsoft WebView2 SDK 的许可与第三方声明已作为 WebView2.LICENSE.txt 和 WebView2.NOTICE.txt 随程序内嵌。
