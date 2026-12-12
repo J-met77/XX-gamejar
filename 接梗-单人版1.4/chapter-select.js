@@ -1,41 +1,67 @@
-// 与剧情和终局共用的聊天气泡。
-function buildRows(rows){return rows.map(([name,text])=>{if(name===null)return '<div class="withdrawn-line">'+text+'</div>';const self=name==='沈以';const [initial,color]=foodSpeakers[name]||['？','#888888'];const photo=/^@[^\s]+\.(?:png|jpe?g|webp)$/i.test(text);const nameHtml=self?'':'<div class="chat-name">'+name+'</div>';const inner=photo?'<img class="meal-photo" src="'+text.slice(1)+'" alt="照片">':text;return '<div class="chat-row'+(self?' self':'')+'"><div class="chat-avatar" style="background:'+color+'">'+initial+'</div><div class="chat-content">'+nameHtml+'<div class="chat-bubble">'+inner+'</div></div></div>'}).join('')}
+const truthScene=flowElement('dialog','truth-scene',`
+ <header><strong>完整真相</strong><button id="truth-close" type="button">关闭</button></header>
+ <section id="truth-chat"></section>
+ <button id="truth-next" type="button">下一条</button>`);
+const truthBeats=[
+ ['去年 11 月',[
+   ['吴迪','宋璐你能不能别天天对的对的啊哈哈哈。'],
+   ['江梨','宋璐就是太敏感了，哈哈哈。'],
+   ['顾晏','别这么说，她可能只是比较在意大家的看法 🙂'],
+   ['宋璐','哈哈哈哈。'],
+   ['宋璐','对的对的。']
+ ]],
+ ['今年 9 月',[
+   ['吴迪','梨你是不是有点太敏感了哈哈哈。'],
+   ['顾晏','别这么说，她可能只是比较在意大家的看法 🙂'],
+   ['江梨','哈哈哈哈。'],
+   ['江梨','那咋了。']
+ ]]
+];
+function openTruth(){
+ const chat=$('truth-chat'),next=$('truth-next');
+ let index=0;
+ function advance(){
+   chat.replaceChildren();
+   if(index<truthBeats.length){
+     const [date,rows]=truthBeats[index++];
+     chat.append(element('h3','',date),...rows.map(chatRow));
+     next.textContent=index===1?'查看下一段':'对照两段聊天';
+   }else{
+     chat.append(element('h3','','去年 11 月 · 今年 9 月'));
+     for(const [,rows] of truthBeats)chat.append(chatRow(rows.find(([name])=>name==='顾晏')));
+     chat.append(element('p','truth-question','下一个，会是谁？'));
+     next.textContent='返回';
+     next.onclick=()=>truthScene.close();
+   }
+   chat.scrollTop=0;
+ }
+ next.onclick=advance;
+ advance();
+ truthScene.showModal();
+ next.focus();
+}
+$('truth-open').onclick=openTruth;
+$('truth-close').onclick=()=>truthScene.close();
 
 const endingCollection=(()=>{
  const storageKey='jiegeng.endings.v1';
+ const truthKey='jiegeng.truth.v1';
+ let truthUnlocked=false;
  const keys=['ne','ce','de','te','he','we','be','timeout'];
  let saved=true;
  const unlocked=new Set();
+ const failureKey='jiegeng.failures.v1';
+ let failures=0;
  function read(){
    try{
+     truthUnlocked=truthUnlocked||localStorage.getItem(truthKey)==='1';
      const list=JSON.parse(localStorage.getItem(storageKey)||'[]');
      if(Array.isArray(list))for(const key of list)if(keys.includes(key))unlocked.add(key);
+     const count=Number(localStorage.getItem(failureKey));
+     if(Number.isSafeInteger(count)&&count>=0)failures=count;
    }catch{saved=false}
  }
  read();
- const style=document.createElement('style');
- style.textContent=`
- .splash button.secondary{margin-left:12px;background:#12282699;color:#e9e4d7;border:1px solid #e4decb66}
- #ending-gallery{width:min(680px,94vw);max-height:90dvh;overflow:auto;background:#172821;color:#f2eddf;padding:clamp(16px,4vw,34px);border:1px solid #586f60;border-radius:12px}
- #ending-gallery::backdrop{background:#091410da}
- #ending-gallery header{display:flex;align-items:center;justify-content:space-between;gap:10px}
- #ending-gallery h2{font:25px serif;margin:0}
- #ending-gallery output{font:15px system-ui;color:#d6c59d;margin-right:auto}
- #ending-gallery button{background:transparent;color:inherit;border:1px solid #587163;padding:8px 14px;cursor:pointer;border-radius:6px}
- #ending-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
- #ending-slots button{padding:16px;text-align:left;background:#243e33}
- #ending-slots button:disabled{background:#192e26;color:#85958b;border-color:#35493e;cursor:default}
- #ending-slots button:enabled:hover{background:#325544}
- #ending-slots small{display:block;font:12px system-ui;color:#b5beae;margin-bottom:7px}
- #ending-slots b{font:19px serif}
- #ending-gallery [hidden]{display:none}
- #ending-replay{font:16px/1.9 system-ui;white-space:pre-line}
- #ending-replay h3{color:#e7d3a1;font:23px serif}
- #ending-replay blockquote{margin:20px 0;padding-left:16px;border-left:2px solid #6a8c76;color:#ccd8ce}
- #ending-storage-note{font:13px system-ui;color:#e9c995}
- @media(max-width:420px){#ending-slots button{padding:12px}#ending-slots b{font-size:16px}}
- `;
- document.head.append(style);
  const gallery=document.createElement('dialog');
  gallery.id='ending-gallery';
  gallery.setAttribute('aria-labelledby','gallery-title');
@@ -56,8 +82,9 @@ const endingCollection=(()=>{
        if(!unlocked.has(key))return;
        const data=ENDINGS[key];detail.replaceChildren();slots.hidden=true;detail.hidden=false;close.textContent='返回';
        for(const [tag,text] of [['h3',data.title],...data.body.map(t=>['p',t]),['blockquote',data.mono.join('\n')]]){
-         const el=document.createElement(tag);el.textContent=text;detail.append(el);
+         detail.append(element(tag,'',text));
        }
+       if(key==='he'&&truthUnlocked)detail.append(button('重看「完整真相」',openTruth));
        gallery.scrollTop=0;close.focus();
      };
    });
@@ -66,15 +93,21 @@ const endingCollection=(()=>{
  gallery.oncancel=e=>{if(!detail.hidden){e.preventDefault();list()}};
  function open(){list();gallery.showModal();gallery.scrollTop=0}
  $('chapter-open').onclick=open;
- $('ending-back').hidden=false;$('ending-back').textContent='结局收集';$('ending-back').onclick=open;
- $('ending-restart').textContent='再试一次';
- function unlock(key){
+ $('ending-back').onclick=open;
+ function unlock(key,bonus=false){
    if(!keys.includes(key))return false;
    read();unlocked.add(key);
-   try{localStorage.setItem(storageKey,JSON.stringify([...unlocked]));saved=true}catch{saved=false}
+   if(bonus)truthUnlocked=true;
+   if(key!=='he')failures++;
+   try{
+     localStorage.setItem(storageKey,JSON.stringify([...unlocked]));
+     localStorage.setItem(failureKey,String(failures));
+     if(truthUnlocked)localStorage.setItem(truthKey,'1');
+     saved=true;
+   }catch{saved=false}
    return saved;
  }
- return {unlock};
+ return {unlock,returning:unlocked.size>0,failures};
 })();
 
 // 只在沉默结局的下一次加载使用，刷新普通页面不会误进剧情。
@@ -84,11 +117,30 @@ function repeatInvitation(){
  location.reload();
  return true;
 }
+function resumeInvitation(){
+ $('splash').hidden=true;
+ $('intro').classList.add('show');
+ startChatSequence();
+}
+if(endingCollection.returning){
+ const name=['江梨','梨','那个谁',''][Math.min(3,endingCollection.failures)];
+ const contact=$('contact-jiangli');
+ contact.querySelector('b').textContent=name;
+ if(!name)contact.querySelector('.contact-avatar').textContent='';
+ const skip=button('跳过序幕',()=>{
+   $('splash').hidden=true;
+   const memory=flowElement('section','investigation-intro','<strong>你记得 9 月 18 日 17:20 的雨。</strong>');
+   setTimeout(()=>{
+     memory.remove();
+     resumeInvitation();
+   },1800);
+ },'secondary');
+ skip.id='skip-prologue';
+ $('start').after(skip);
+}
 try{
  if(sessionStorage.getItem(returnToInvitation)==='1'){
    sessionStorage.removeItem(returnToInvitation);
-   $('splash').hidden=true;
-   $('intro').classList.add('show');
-   startChatSequence();
+   resumeInvitation();
  }
 }catch{}

@@ -1,109 +1,21 @@
-// Investigation handoff: story -> exploration -> accusation -> ending matrix.
-// 结局矩阵口径：《新/技术路线.md》第五节（行为倾向 × 最终判断 → 六结局）+ 隐藏 HE + 超时结局。
-// 全部结局文案取自《新/剧情(1)_v1.1.md》第六节原文。
-const investigationStyle=document.createElement('style');investigationStyle.textContent=`
-.investigation-intro,.judgement-screen,.ending-screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;background:#101715;color:#eeeae0}
-.investigation-intro[hidden],.judgement-screen[hidden],.ending-screen[hidden],.investigation-ui[hidden]{display:none!important}
-.investigation-intro .investigation-card{text-align:center;max-width:560px;animation:pop-in .7s both}
-.investigation-card h2{font:clamp(26px,4vw,46px) serif;letter-spacing:.08em}.investigation-card p{font-size:17px;line-height:1.8;color:#d3d9d0}
-.investigation-card p b{color:#e9d08a;font-weight:600}
-.investigation-intro button,.judgement-screen button,.ending-screen button,.investigation-ui button{cursor:pointer;font:15px system-ui}
-.investigation-card button,.ending-screen button{margin-top:28px;padding:11px 22px;background:#e6e9dc;border:0;border-radius:8px;color:#263d35}
-.investigation-ui{position:fixed;z-index:8;left:20px;bottom:18px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 40px)}
-.investigation-ui button{border:1px solid #bdc9bb;background:#f4f3e9ed;border-radius:8px;color:#304a3c;padding:9px 13px;box-shadow:0 4px 15px #1115}
-.judgement-screen{background:#202d29f2;overflow:auto}.judgement-layout{width:min(1030px,100%);max-height:94vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
-.judgement-panel{background:#f5f2e9;color:#263b34;border-radius:14px;padding:24px;box-shadow:0 12px 35px #0005}.judgement-panel h2{font:27px serif;margin:0 0 8px}.judgement-panel h3{font:20px serif;margin:0 0 12px}.judgement-panel p{color:#66776d;line-height:1.6}.accusation-option{display:block;width:100%;margin:9px 0;padding:13px;text-align:left;border:1px solid #cbd7cd;border-radius:9px;background:#fff;color:#293e35}.accusation-option[aria-pressed=true]{border:2px solid #527660;background:#e9f0e8}.judgement-panel ul{padding-left:22px;line-height:1.7;max-height:45vh;overflow:auto}.judgement-panel li{margin:8px 0}.judgement-panel .muted{color:#87948a}.judgement-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.judgement-actions button{padding:10px 14px;border:1px solid #a8bdac;border-radius:8px;background:#fff;color:#284638}.judgement-actions button.primary{background:#456e55;color:white;border-color:#456e55}.judgement-actions button:disabled{opacity:.45;cursor:not-allowed}
-.judgement-clock{float:right;font:15px system-ui;color:#a35d3f;font-variant-numeric:tabular-nums;font-weight:600}
-.judgement-layout{width:min(1400px,100%);max-height:94dvh;grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr)}
-.judgement-screen .link-panel{position:static;inset:auto;z-index:auto;background:none;color:inherit;display:block;padding:0;min-width:0}
-.judgement-screen .link-card{width:100%;max-height:94dvh}
-.judgement-screen .link-close{display:none}
-.judgement-panel{max-height:94dvh;overflow:auto}
-@media(max-width:800px){.judgement-layout{grid-template-columns:1fr;max-height:94dvh}.judgement-screen .link-card,.judgement-panel{max-height:none}}
-.ending-screen{text-align:center;overflow:auto}.ending-screen .investigation-card{max-width:660px}
-.ending-kind{letter-spacing:.22em;color:#b3c2b5;font-size:14px}
-.ending-body{margin-top:16px;text-align:left;font-size:16px;line-height:1.95;color:#d8ded3}
-.ending-body p{margin:8px 0}
-.ending-mono{margin-top:20px;text-align:left;border-left:3px solid #4e6b57;padding-left:14px}
-.ending-mono p{margin:7px 0;font-family:serif;font-size:17px;line-height:1.8;color:#f0e9d8}
-.ending-actions{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
-.ending-screen.he .investigation-card h2{color:#e9d08a}
-.ending-screen small{color:#b3c2b5}
-@media(max-width:680px){.judgement-layout{grid-template-columns:1fr}.judgement-panel{padding:18px}.investigation-ui{bottom:12px;left:12px;max-width:calc(100vw - 24px)}}
-.investigation-intro{background:#000;overflow:auto}
-.investigation-intro .investigation-card{max-width:780px;margin:auto;animation:visitFade .65s both}
-.investigation-intro strong{display:block;font:600 clamp(18px,2.35vw,30px)/1.65 serif;letter-spacing:.045em;margin:0 0 1em;animation:visitFade .6s both}
-.investigation-intro strong:nth-child(2){animation-delay:.35s}
-.investigation-intro strong:nth-child(3){animation-delay:.7s}
-.investigation-intro strong:nth-child(4){animation-delay:1.05s}
-.investigation-intro small{display:block;color:#b6beb8;font:14px/1.95 system-ui;animation:visitFade .6s 1.35s both}
-@keyframes visitFade{from{opacity:0}to{opacity:1}}
-.visit-layer{position:fixed;inset:0;z-index:6;cursor:pointer;outline:none;background:linear-gradient(transparent 55%,#101c193d);animation:visitFade .4s both}
-.visit-layer[hidden],.exploring .bottom,.exploring #badge,.visiting .investigation-ui button,.visiting .heading{display:none}
-.visit-layer .intro-dialogue{bottom:max(6%,105px);display:block;text-align:left}
-#visit-name{display:block;color:#387053;font-weight:700;margin-bottom:8px}
-#visit-name:empty{display:none}
-#visit-line{font-size:clamp(17px,2vw,21px);line-height:1.75}
-.visit-layer small{display:block;text-align:right;margin-top:10px;color:#62786d}
-.exploring #launch{z-index:9;right:16px;bottom:16px}
-.exploring .investigation-ui{max-width:calc(100vw - 110px);align-items:center}
-.investigation-ui time{background:#233d35;color:#fff;padding:9px 14px;border-radius:7px;font:600 16px system-ui;font-variant-numeric:tabular-nums}
-.exploring .map{bottom:88px;height:auto;padding:0;box-shadow:0 100px #243b33}
-.exploring .places button small{display:block;font:12px system-ui;margin-top:3px;color:#536957}
-.exploring .places button[data-place="宿舍走廊"]{top:76%}
-.exploring .places button[data-place="食堂"]{top:74%}
-.exploring .places button{max-width:30%}
-.exploring .places button[data-place="教室"]{max-width:40%}
-.exploring .map h2{top:calc(3% + 30px)}
-.exploring .map.show~#launch{display:block}
-@media(max-width:680px),(max-height:540px){
- .exploring .map{bottom:135px;box-shadow:0 145px #243b33}
- .exploring .places{gap:9px}
- .exploring .places button{padding:6px;min-height:0;white-space:normal}
- .exploring .places button small{font-size:10px}
- .exploring .places button[data-place="图书馆"]{max-width:40%}
- .exploring .investigation-ui{gap:5px;max-width:calc(100vw - 94px)}
- .exploring .investigation-ui button,.investigation-ui time{font-size:13px;padding:7px}
- .exploring #launch{right:10px;bottom:12px;width:52px;height:64px}
- .visit-layer .intro-dialogue{bottom:85px}
+// 单人 v1.4 第七幕与终局。分支条件采用剧本 §5.1。
+function flowElement(tag,className,html){
+ const el=element(tag,className);
+ el.innerHTML=html;
+ document.body.append(el);
+ return el;
 }
-@media(max-height:540px){
- .exploring .map{bottom:82px}
- .exploring .places button small,.exploring .map>small{display:none}
- .exploring .map h2{top:3%;font-size:17px}
- .exploring .investigation-ui{gap:3px}
- .exploring .investigation-ui button{font-size:12px;padding:5px}
-}
-@media(prefers-reduced-motion:reduce){.visit-layer,.investigation-intro .investigation-card,.investigation-intro strong,.investigation-intro small{animation:none}}
-.judgement-screen .final-phone{height:min(820px,92dvh);max-height:none;display:flex;flex-direction:column;padding:0;overflow:hidden;border:7px solid #263a36;border-radius:26px;background:#f5f5f2}
-.final-phone header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:17px 14px;border-bottom:1px solid #dbdfd8}
-.final-phone header time{font:600 13px system-ui}
-.final-phone header strong{font-size:16px}
-.final-phone header strong span{font-size:14px;color:#63796c;animation:typingPulse 1.8s ease-in-out infinite alternate}
-@keyframes typingPulse{to{opacity:.55}}
-.final-phone .judgement-clock{text-align:right}
-#final-log{background:#ebeeeb;padding:16px 12px;min-height:0;overflow-y:auto}
-#final-log .chat-time{text-align:center;color:#68766f;font-size:12px;line-height:1.6}
-#final-log .chat-row{flex:none}
-#final-log .chat-row.history{animation:none}
-#final-choices{border-top:1px solid #d5ddd6;padding:10px 14px}
-#final-choices .accusation-option{margin:0 0 6px;padding:9px 12px;border-radius:7px}
-#final-choices .accusation-option[aria-pressed=true]{background:#d9efcc;border:1px solid #65905b}
-#final-choices .judgement-actions{margin:4px 0 0;justify-content:space-between}
-#final-choices #judgement-silent{border:none;background:transparent;color:#62776b}
-#judgement-submit{min-width:90px}
-#final-next{padding:16px;background:#f6f7f4;color:#365d47;border:none;border-top:1px solid #d5ddd6}
-#final-next[hidden],#final-choices[hidden]{display:none}
-@media(max-width:800px){.judgement-screen{padding:10px}.judgement-screen .final-phone{grid-row:1;height:88dvh}}
-@media(max-height:520px){#final-choices{padding:4px 10px}#final-choices .accusation-option{padding:4px;margin-bottom:3px}.final-phone header{padding:6px 12px}}
-`;
-document.head.append(investigationStyle);
-function flowElement(tag,className,html){const el=document.createElement(tag);el.className=className;el.innerHTML=html;document.body.append(el);return el}
-const investigationIntro=flowElement('section','investigation-intro','<div class="investigation-card"><strong>9 月 18 日，15:00。</strong><strong>距离教务处下班，还有两个小时。</strong><strong>她已经把表填好了。</strong><strong>你还有两个小时，找到能让她不交的理由。</strong><small>每去一个地点推进 20 分钟（每个地点只计一次）。也可随时点「去图书馆找她」，直接跳到 16:40；16:40 自动进入终局。</small><small>可随时打开手机回看群聊、私聊、证据板。</small><button type="button" id="investigation-start">开始搜证</button></div>');investigationIntro.hidden=true;
-const investigationUI=flowElement('div','investigation-ui','<button type="button" id="investigation-map">返回地图</button><button type="button" id="investigation-observe">观察周围</button><button type="button" id="investigation-evidence">已收集证据（0）</button><button type="button" id="arch-open">群聊考古</button><button type="button" id="investigation-judge">去图书馆找她</button>');investigationUI.hidden=true;
+const investigationUI=flowElement('div','investigation-ui',`
+ <button id="investigation-map">返回地图</button>
+ <button id="investigation-replay">回看现场</button>
+ <button id="investigation-continue" hidden>去找江梨</button>
+ <button id="investigation-evidence">证据板</button>
+ <button id="arch-open">群聊考古</button>
+ <button id="investigation-judge">去图书馆找她</button>`);
+investigationUI.hidden=true;
 const judgement=flowElement('section','judgement-screen',`
 <div class="judgement-layout">
- <div id="terminal-link-slot"></div>
+ <aside class="library-view"><p>她站在门口，包在肩上。<br>她没有回头。</p></aside>
  <section class="judgement-panel final-phone">
   <header><time>16:55</time><strong id="final-contact">江梨 <span>正在输入…</span></strong><span class="judgement-clock" id="judgement-clock">05:00</span></header>
   <div id="final-log" class="chat-log" aria-live="polite"></div>
@@ -111,24 +23,134 @@ const judgement=flowElement('section','judgement-screen',`
    <button class="accusation-option" type="button" data-accuse="jiang">可能真的是你想多了。</button>
    <button class="accusation-option" type="button" data-accuse="guyan">是顾晏。从头到尾都是他。</button>
    <button class="accusation-option" type="button" data-accuse="wudi-song">是吴迪和宋璐。</button>
-   <div class="judgement-actions"><button type="button" id="judgement-silent">保持沉默</button><button type="button" class="primary" id="judgement-submit" disabled>发送</button></div>
+   <button type="button" id="attach-open">从证据板添加　0 / 3</button>
+   <div id="follow-up" aria-live="polite"></div>
+   <div class="judgement-actions"><button type="button" id="judgement-back">返回搜证</button><button type="button" id="judgement-silent">保持沉默</button><button type="button" class="primary" id="judgement-submit" disabled>发送</button></div>
   </div>
+  <form id="echo-form" hidden><input aria-label="回复速通plus" placeholder="说点什么…" autocomplete="off"><button type="submit">发送</button></form>
   <button type="button" id="final-next" hidden>继续　›</button>
  </section>
 </div>`);judgement.hidden=true;
-const evidencePreview=document.createElement('dialog');evidencePreview.innerHTML='<h2>已收集证据</h2><ul id="evidence-preview-list"></ul><button type="button" id="evidence-preview-close">关闭</button>';document.body.append(evidencePreview);$('evidence-preview-close').onclick=()=>evidencePreview.close();
-const ending=flowElement('section','ending-screen','<div class="investigation-card"><small class="ending-kind" id="ending-kind"></small><h2 id="ending-title"></h2><div class="ending-body" id="ending-body"></div><div class="ending-mono" id="ending-mono"></div><div class="ending-actions"><button type="button" id="ending-back">回到指认</button><button type="button" id="ending-restart">重新开始</button></div></div>');ending.hidden=true;
-const collectedEvidence=new Set();let investigationActive=false,chosenAccusation=null,judgeTimer=null,judgeSeconds=300,terminalStarted=false;
-// ---- 证据板辅助（archaeology-flow.js 与热点弹窗都会用到）----
-function collectEvidenceId(id){if(!evidence[id])return;collectedEvidence.add(id);updateEvidenceCount();if(terminalStarted)renderEvidence()}
-function chainReady(){let n=0;for(const id of collectedEvidence)if(evidence[id]&&evidence[id].tag==='guyan')n++;return n>=3}
-function updateEvidenceCount(){$('investigation-evidence').textContent=`已收集证据（${collectedEvidence.size}）`}
-window.collectEvidenceId=collectEvidenceId;window.chainReady=chainReady;
-// 反侦察演出：警觉值过高 → 两张关键截图“变灰失效”。考古不受影响。
-window.greyedEvidence=id=>foodStats.警觉值>=5&&(id==='e2'||id==='e10');
-function renderEvidence(){if(terminalStarted&&window.renderLinkPool)window.renderLinkPool()}
-// ---- 剧情来源的证据，按章节旗标自动入板（沉默标记/私聊截图来源，见证据总表）----
-function autoCreditStoryEvidence(){const add=id=>collectEvidenceId(id);if(foodChoiceKind==='mark')add('e3');if(nightJiangPlayed)add('e6');if(nightGuyanChoice==='mark')add('e7');if(guYanNightPlayed)add('e8');if(guyanAfterOpened)add('e14');if(afterFinish)add('e16')}
+const attachments=flowElement('dialog','attachment-sheet',`
+ <header><strong>选择附件</strong><time id="attachment-clock">05:00</time></header>
+ <nav id="attachment-tabs" aria-label="附件类型">
+  <button type="button" data-kind="links">证据链</button>
+  <button type="button" data-kind="cards">单条证据</button>
+ </nav>
+ <div id="attachment-guide">
+  <div id="sent-directions" class="direction-row"></div>
+  <p id="attachment-tip" role="status"></p>
+ </div>
+ <div id="attachment-list"></div>
+ <footer><span id="attachment-count"></span><button type="button" id="attachment-investigate">返回搜证</button><button id="attach-close" type="button">完成</button></footer>`);
+const ending=flowElement('section','ending-screen','<div class="investigation-card"><small class="ending-kind" id="ending-kind"></small><h2 id="ending-title"></h2><div class="ending-body" id="ending-body"></div><div class="ending-mono" id="ending-mono"></div><div class="ending-actions"><button type="button" id="truth-open" hidden>查看新消息</button><button type="button" id="ending-back">结局收集</button><button type="button" id="ending-restart">再试一次</button></div></div>');ending.hidden=true;
+const collectedEvidence=new Set();
+const attached=new Set();
+const markedGroupMessages=new Set();
+let investigationActive=false, chosenAccusation=null, judgeTimer=null, terminalStarted=false;
+let metLi=false;
+// 同一条线索在调查、连线和终局共用一份记录。
+const evidence={
+  E01: {
+    t:'E01 · 校医室小票', d:'校医室小票上的日期是 9 月 6 日。',
+    time:'9 月 6 日', source:'第二幕 · 放大江梨的餐盘照，拍清校医室小票',
+    message:'你进群那天就去了校医室。'
+  },
+  E02: {
+    t:'E02 · 申请表一角', d:'餐盘旁对折的纸上露出日期 9 月 18 日。',
+    time:'9 月 18 日', source:'第二幕 · 放大江梨的餐盘照，拍清申请表一角',
+    message:'你 9 月 6 日就把表带在身上了。'
+  },
+  E03: {
+    t:'E03 · 带饭', d:'顾晏：她每顿都这样。我给她带过饭，她不要。',
+    time:'9 月 6 日 · 食堂群聊', source:'第二幕 · 记住顾晏说给江梨带过饭的消息',
+    message:'他说他给你带过饭。他连这个都要说给我们听。'
+  },
+  E04: {
+    t:'E04 · 内耗', d:'顾晏：没什么，她最近有点内耗，敏感期，新来的多担待 🙂',
+    time:'9 月 8 日 · 顾晏私聊', source:'第三幕 · 私聊顾晏时选「她怎么了？」',
+    message:'「内耗」这个词，是他先说的。'
+  },
+  E05: {
+    t:'E05 · 十点半', d:'顾晏：谁不见人了，我十点半就到啦。前面拷课件那阵没赶上，下午展示我可看全了 🙂',
+    time:'9 月 13 日 18:20', source:'打开手机，回看群聊 9 月 13 日 18:20 的庆功消息，右键或长按记住顾晏说「我十点半就到啦」的那句。',
+    message:'你说他十点半才到。可顺序是 08:47 改的。'
+  },
+  E06: {
+    t:'E06 · 敏感', d:'9 月 16 日 18:40 · 顾晏私聊「女孩子嘛，敏感。你别学她。」',
+    time:'9 月 16 日 18:40', source:'第五幕 · 私聊顾晏时选「你觉得她为什么想太多？」',
+    message:'「女孩子嘛，敏感。你别学她。」'
+  },
+  E07: {
+    t:'E07 · 撤回预览', d:'9 月 17 日 01:15 · 江梨：'+withdrawFragment,
+    time:'9 月 17 日 01:15', source:'第六幕 · 在三秒内拍下撤回预览',
+    message:'你撤回的那半句，我看到了。'
+  },
+  E08: {
+    t:'E08 · 展示顺序修改记录', d:'9 月 13 日 08:47　修改人：GU　备注：给第三块多留点准备时间。',
+    time:'9 月 13 日 08:47', source:'第七幕 · 打印店的柜台电脑',
+    message:'08:47，GU，备注：给第三块多留点准备时间。'
+  },
+  E09: {
+    t:'E09 · 「敏感」溯源', d:'去年 11 月 · 贴吧　江梨：宋璐就是太敏感了，哈哈哈。',
+    time:'去年 11 月', source:'群聊考古 · 搜「敏感」',
+    message:'「敏感」这个词，最早是你说的。对宋璐。'
+  },
+  E10: {
+    t:'E10 · 最后一句', d:'每一段群聊的最后一条，都是顾晏。之后平均冷场 40 秒。',
+    time:'群聊收尾记录', source:'图书馆门口与黎朝谈完，或记住顾晏的三条话题收尾后查看证据板',
+    message:'每一段群聊，最后一句都是他。'
+  },
+  E11: {
+    t:'E11 · 申请表领取记录', d:'教务处 · 9 月 12 日，江梨，申请表一份。',
+    time:'9 月 12 日', source:'第七幕 · 教务处的柜台领取登记簿',
+    message:'你 9 月 12 日就去领了表。'
+  },
+  echo: {
+    t:'吴迪的「戏多」', d:'9 月 16 日 · 吴迪：她是不是有点太敏感了 🙂 梨就是戏多。',
+    time:'9 月 16 日 · 群聊', source:'群聊考古 · 搜「戏多」',
+    message:'吴迪把「敏感」和「戏多」放在了同一句话里。'
+  },
+  review: {
+    t:'复核检索记录', d:'旧群里有人问复核进展。顾晏回：「结果出来前，先别替谁说话。」记录里没有申请人姓名。',
+    time:'旧群聊', source:'群聊考古 · 找到宿舍走廊的旧公示后，搜「复核」',
+    message:'顾晏在旧群里提过复核，记录里没有申请人的名字。'
+  },
+};
+function collectEvidenceId(id){
+ if(!evidence[id])return;
+ collectedEvidence.add(id);
+ updateEvidenceCount();
+}
+function updateEvidenceCount(){
+ $('investigation-evidence').textContent='证据板（'+collectedEvidence.size+'）';
+}
+function checkLastReplies(){
+ if(collectedEvidence.has('E10'))return;
+ if(metLi){
+   collectEvidenceId('E10');
+   return;
+ }
+ // 除时间戳前的末句外，部分话题由顾晏收尾后还有其他人的简短附和。
+ const endings=new Set();
+ for(const segment of [assignmentLines,celebrationRows,absenceStart]){
+   const closing=segment.slice().reverse().find(([name])=>name==='顾晏');
+   if(closing)endings.add(closing[1]);
+ }
+ let last='';
+ for(const row of threads[group].rows){
+   if(row.classList.contains('chat-time')){
+     if(last)endings.add(last);
+     last='';
+   }else if(row.classList.contains('chat-row')){
+     last=row.querySelector('.chat-name')?.textContent==='顾晏'
+       ?row.querySelector('.chat-bubble').textContent.trim():'';
+   }
+ }
+ if(last)endings.add(last);
+ if([...endings].filter(text=>markedGroupMessages.has(text)).length>=3)collectEvidenceId('E10');
+}
+
 const visitLines={
  教室:[
   ['','第三排靠窗的座位。桌肚里有一盒胃药，和一张揉皱的草稿纸。'],
@@ -152,79 +174,222 @@ const visitLines={
   ['宋璐','算了。你别管了。'],
   ['','宋璐回宿舍，关门。没有更多解释。']
  ],
+ 打印店:[
+  ['','打印店的电脑还开着。教务系统没有退。'],
+  ['','屏幕亮着，教务系统停在记录页面。'],
+  ['','顾晏在群里说，他十点半才到。']
+ ],
+ 教务处:[
+  ['','教务处的窗口贴着：今日 17:00 下班。'],
+  ['','柜台上摊着一本领取登记簿。']
+ ],
  图书馆:[
   ['','江梨坐在靠窗的位置。'],
   ['','桌上摊着那张表，签名栏空着。'],
-  ['','她低头看着手机，屏幕上是群聊输入框。'],
-  ['','16:40。']
+  ['','她低头看着手机，屏幕上是群聊输入框。']
  ]
 };
-const visitHistory=new Set();
-let visitMinutes=900,visitPlace='',visitIndex=0;
-const visitLayer=flowElement('section','visit-layer','<div class="intro-dialogue"><b id="visit-name"></b><div id="visit-line" aria-live="polite"></div><small>点击继续　›</small></div>');
+const libraryFinalLines=[
+  ['16:40','你走到她对面坐下。'],
+  ['','她把表放进包里，拉上拉链。'],
+  ['16:55','她站起来，把包背上，走到门口，又停下。'],
+  ['','她没有回头。']
+];
+const visitHistory=new Set(), seenSites=new Set();
+let visitMinutes=900, visitPlace='', visitIndex=0, currentLines=[], libraryCommitted=false, libraryAutoOpened=false;
+const visitLayer=flowElement('section','visit-layer',`
+ <div class="intro-dialogue">
+  <b id="visit-name"></b><div id="visit-line" aria-live="polite"></div>
+  <div id="library-choices" hidden>
+   <button type="button" id="ask-li">跟黎朝说话</button>
+   <button type="button" id="skip-li">进去找江梨</button>
+  </div>
+  <div id="library-actions" hidden>
+   <button type="button" id="library-back">返回地图</button>
+  </div>
+  <small id="visit-next">点击继续　›</small>
+ </div>`);
 visitLayer.hidden=true;
 const visitClock=document.createElement('time');
 investigationUI.prepend(visitClock);
-const libraryButton=document.querySelector('[data-place="图书馆"]');
 const placeCards=document.querySelectorAll('#map [data-place]');
 function updateVisitClock(){
  visitClock.textContent=Math.floor(visitMinutes/60)+':'+String(visitMinutes%60).padStart(2,'0');
  for(const card of placeCards){
    const place=card.dataset.place;
-   card.querySelector('small').textContent=place==='图书馆'?'去图书馆找她 · 16:40':visitHistory.has(place)?'已到访 · 不再计时':'首次到访 · 20 分钟';
+   card.querySelector('small').textContent=place==='图书馆'?'查看现场':visitHistory.has(place)?'已到访 · 不再计时':'首次到访 · 20 分钟';
  }
 }
-function resetVisits(){
- visitHistory.clear();visitMinutes=900;visitPlace='';visitLayer.hidden=true;
- document.body.classList.remove('exploring','visiting');
- updateVisitClock();
+function beginInvestigation(){
+ $('phone-continue').classList.remove('show');
+ $('intro-phone').classList.add('lowered');
+ setTimeout(()=>{
+   $('intro').classList.remove('show');
+   enterInvestigation();
+   placeCards[0].focus({preventScroll:true});
+ },600);
 }
-function showInvestigationIntro(){
- resetVisits();introReady=false;introMode='investigation-intro';autoCreditStoryEvidence();
- $('phone-continue').classList.remove('show');$('intro-phone').classList.add('lowered');
- setTimeout(()=>{$('intro').classList.remove('show');investigationIntro.hidden=false;$('investigation-start').focus()},600);
+function showMap(){
+ updateMapGoal();
+ hotspotArea.hidden=true;
+ $('map').classList.add('show');
+ $('investigation-judge').hidden=false;
+ for(const id of ['investigation-map','investigation-replay','investigation-continue'])$(id).hidden=true;
+}
+function leaveScene(){
+ if(!investigationActive||libraryCommitted)return;
+ closeVisit();
+ if(visitPlace!=='图书馆'&&visitMinutes>=1000&&!libraryAutoOpened){
+   libraryAutoOpened=true;
+   startVisit('图书馆');
+   return;
+ }
+ showMap();
+ for(const card of placeCards)if(card.dataset.place===visitPlace)card.focus();
+}
+function enterInvestigation(){
+ document.body.classList.add('exploring');
+ $('launch').hidden=false;
+ investigationActive=true;
+ investigationUI.hidden=false;
+ updateEvidenceCount();
+ updateVisitClock();
+ showMap();
 }
 function renderVisitLine(){
- const [name,text]=visitLines[visitPlace][visitIndex];
+ const [name,text]=currentLines[visitIndex];
  $('visit-name').textContent=name;
  $('visit-line').textContent=text;
+ if(name==='16:40'||name==='16:55')visitClock.textContent=name;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
    $('visit-line').animate?.([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:240});
 }
-function advanceVisit(){
- if(visitLayer.hidden||!phonePanel.hidden||!archPanel.hidden||evidencePreview.open)return;
- if(++visitIndex<visitLines[visitPlace].length)return renderVisitLine();
- visitLayer.hidden=true;document.body.classList.remove('visiting');
- if(visitMinutes>=1000){
-   document.body.classList.remove('exploring');
-   investigationUI.hidden=true;showJudgement();
- }else $('investigation-map').focus({preventScroll:true});
-}
-visitLayer.onclick=advanceVisit;
-document.addEventListener('keydown',e=>{
- if(visitLayer.hidden||!phonePanel.hidden||!archPanel.hidden||evidencePreview.open||!['Enter',' '].includes(e.key)||e.target.closest('button'))return;
- e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)advanceVisit();
-},true);
-for(const card of placeCards){
- const openPlace=card.onclick;
- card.onclick=()=>{
-   if(!investigationActive||terminalStarted||!visitLayer.hidden)return;
-   openPlace.call(card);
-   const place=card.dataset.place;
-   document.querySelector('.heading h1').textContent=place;
-   document.querySelector('.heading small').textContent='9 月 18 日';
-   document.querySelector('.scene').classList.remove('show-clues');
-   if(visitHistory.has(place))return;
+function startVisit(place,replay=false){
+ if(!investigationActive||!visitLayer.hidden||libraryCommitted)return;
+ prepareSceneArt(place);
+ $('map').classList.remove('show');
+ for(const id of ['investigation-map','investigation-replay','investigation-continue'])$(id).hidden=true;
+ sceneArt.classList.toggle('dorm',place==='宿舍走廊');
+ sceneArt.classList.toggle('library',place==='图书馆');
+ sceneArt.querySelector('h1').textContent=place;
+ visitPlace=place;
+ $('investigation-judge').hidden=place==='图书馆';
+ if(place==='图书馆'&&visitMinutes>=1000)libraryAutoOpened=true;
+ if(place!=='图书馆'&&!visitHistory.has(place)){
    visitHistory.add(place);
-   visitMinutes=place==='图书馆'?1000:Math.min(1000,visitMinutes+20);
+   visitMinutes=Math.min(1000,visitMinutes+20);
    updateVisitClock();
-   visitPlace=place;visitIndex=0;visitLayer.hidden=false;
-   document.body.classList.add('visiting');
-   visitLayer.tabIndex=-1;visitLayer.focus({preventScroll:true});renderVisitLine();
- };
+ }
+ $('library-choices').hidden=true;
+ $('visit-next').hidden=false;
+ $('library-actions').hidden=place!=='图书馆';
+ if(seenSites.has(place)&&!replay&&(place!=='图书馆'||metLi))return enterScene();
+ visitIndex=0;
+ visitLayer.hidden=false;
+ document.body.classList.add('visiting');
+ visitLayer.tabIndex=-1;
+ visitLayer.focus({preventScroll:true});
+ if(place==='图书馆'){
+   $('visit-name').textContent='图书馆门口';
+   $('visit-line').textContent='黎朝站在门边。';
+   $('library-choices').hidden=false;
+   $('visit-next').hidden=true;
+   return;
+ }
+ currentLines=visitLines[place];
+ renderVisitLine();
 }
-function enterInvestigation(){resetVisits();document.body.classList.add('exploring');$('launch').hidden=false;investigationIntro.hidden=true;investigationActive=true;$('map').classList.add('show');investigationUI.hidden=false;updateEvidenceCount();for(const el of document.querySelectorAll('.hotspot,.cafeteria-spot,.dorm-spot,.library-spot')){const cardId='e'+el.id.slice(2);if(window.greyedEvidence&&window.greyedEvidence(cardId))el.classList.add('spot-expired')}}
-function showJudgement(){if(!investigationActive)return;renderEvidence();$('terminal-link-slot').append(linkPanel);linkPanel.hidden=false;if(window.renderLinkPool)window.renderLinkPool();renderLinkSlots();updateLinkProgress();judgement.hidden=false;if(!terminalStarted){terminalStarted=true;startFinalChat();startJudgeClock()}}
+function enterLibrary(talk){
+ $('library-choices').hidden=true;
+ $('visit-next').hidden=false;
+ const lines=[];
+ if(talk){
+   lines.push(['沈以','你觉得顾晏是什么样的人？'],['黎朝','我说了，你就信？'],
+     ['黎朝','你自己数。谁每次都是最后一句。'],['黎朝','数完别来问我。']);
+   if(collectedEvidence.has('E05')||collectedEvidence.has('E06'))
+     lines.push(['黎朝','……你数过了。'],['黎朝','那就别问我。']);
+ }
+ currentLines=lines.concat(visitLines.图书馆);
+ visitLayer.focus({preventScroll:true});
+ renderVisitLine();
+}
+function canAdvanceVisit(){
+ return !visitLayer.hidden&&phonePanel.hidden&&archPanel.hidden&&!board.open&&!$('visit-next').hidden&&!objectDialog.open;
+}
+function advanceVisit(){
+ if(!canAdvanceVisit())return;
+ if(currentLines[visitIndex][0]==='黎朝'&&currentLines[visitIndex+1]?.[0]!=='黎朝')metLi=true;
+ if(++visitIndex<currentLines.length)return renderVisitLine();
+ closeVisit();
+ if(libraryCommitted)showJudgement();
+ else enterScene();
+}
+function closeVisit(){
+ visitLayer.hidden=true;
+ document.body.classList.remove('visiting');
+}
+function enterScene(){
+ seenSites.add(visitPlace);
+ showHotspots(visitPlace);
+ for(const id of ['investigation-map','investigation-replay'])$(id).hidden=false;
+ $('investigation-continue').hidden=visitPlace!=='图书馆';
+ $('scene-hotspot-buttons').firstElementChild.focus({preventScroll:true});
+}
+function returnFromLibrary(){
+ libraryCommitted=false;
+ updateVisitClock();
+ leaveScene();
+}
+$('library-back').onclick=returnFromLibrary;
+$('investigation-continue').onclick=()=>{
+ hideHotspots();
+ libraryCommitted=true;
+ $('investigation-continue').hidden=true;
+ $('library-actions').hidden=false;
+ $('visit-next').hidden=false;
+ currentLines=libraryFinalLines;
+ visitIndex=0;
+ visitLayer.hidden=false;
+ document.body.classList.add('visiting');
+ visitLayer.focus({preventScroll:true});
+ renderVisitLine();
+};
+visitLayer.onclick=e=>{if(!e.target.closest('button'))advanceVisit()};
+$('ask-li').onclick=()=>enterLibrary(true);
+$('skip-li').onclick=()=>enterLibrary(false);
+document.addEventListener('keydown',e=>{
+ if(!canAdvanceVisit()||!['Enter',' '].includes(e.key)||e.target.closest('button'))return;
+ e.preventDefault();
+ e.stopImmediatePropagation();
+ if(!e.repeat)advanceVisit();
+},true);
+for(const card of placeCards)card.onclick=()=>startVisit(card.dataset.place);
+$('investigation-map').onclick=leaveScene;
+$('investigation-replay').onclick=()=>startVisit(visitPlace,true);
+$('investigation-judge').onclick=()=>startVisit('图书馆');
+function showJudgement(){
+ if(!investigationActive)return;
+ investigationActive=false;
+ document.body.classList.remove('exploring');
+ investigationUI.hidden=true;
+ $('launch').hidden=true;
+ terminalStarted=true;
+ judgement.hidden=false;
+ startFinalChat();
+ $('judgement-back').focus({preventScroll:true});
+}
+function returnToInvestigation(){
+ if(!terminalStarted||finalSent)return;
+ finalTimeRemaining=Math.max(0,finalDeadline-(pausedAt??rewind.now()));
+ cancelAnimationFrame(judgeTimer);
+ terminalStarted=false;
+ pausedAt=null;
+ judgement.hidden=true;
+ libraryCommitted=false;
+ enterInvestigation();
+ document.querySelector('[data-place="图书馆"]').focus({preventScroll:true});
+}
+$('judgement-back').onclick=returnToInvestigation;
 const finalChats={
  ne:[['沈以','可能真的是你想多了。'],['江梨','……'],['江梨','嗯。'],['江梨','我也觉得。'],[null,'（她把手机放回口袋。）'],['江梨','谢谢你啊，沈以。'],['江梨','你是这个群里，唯一一个还愿意跟我说这些的人。']],
  ce:[['沈以','就这？她就是太敏感了，你们也差不多 🙂'],[null,'（群里安静了很久。）'],['吴迪','？'],['宋璐','……'],['顾晏','新同学今天心情不好，大家别在意 🙂']],
@@ -235,86 +400,278 @@ const finalChats={
  be:[['沈以','是吴迪和宋璐。一个起头，一个递话。'],['吴迪','？'],['宋璐','我递什么了？'],[null,'（群里乱起来。江梨看着屏幕，没有再看你。）']],
  timeout:[[null,'17:00。'],[null,'教务处关门。'],['江梨','没事哈哈，我最近状态不太好。'],[null,'（她退出了群聊。）'],[null,'（手机屏幕暗下去。）'],[null,'（再亮起来的时候，是 19:02。）'],[null,'9 月 6 日，周五。'],[null,'你已被拉入新群聊。']]
 };
-let finalTimer,finalSent=false,finalDeadline=0;
+let finalSent=false,finalDeadline=0,finalRevision=0;
 function isFinalGroup(key){return ['ce','te','he','be'].includes(key)}
-function loadFinalLog(history){
- const log=$('final-log');log.innerHTML=history;
+function loadFinalLog(id){
+ const log=$('final-log');
+ log.replaceChildren(...(id?copyThread(id):[]));
  log.querySelectorAll('.chat-row').forEach(row=>row.classList.add('history'));
  log.scrollTop=log.scrollHeight;
 }
 function appendFinalLine([name,text]){
  const log=$('final-log');
- if(name)log.insertAdjacentHTML('beforeend',buildRows([[name,text]]));
- else{
-  const note=document.createElement('div');note.className='chat-time';note.textContent=text;log.append(note);
- }
+ log.append(name?chatRow([name,text]):element('div','chat-time',text));
  log.scrollTop=log.scrollHeight;
 }
 function startFinalChat(){
- clearTimeout(finalTimer);finalSent=false;chosenAccusation=null;
+ syncLinks();
+ finalSent=false;
  $('final-choices').hidden=false;$('final-next').hidden=true;
+ $('echo-form').hidden=true;
+ $('echo-form').reset();
+ $('judgement-submit').textContent='发送';
  $('judgement-submit').disabled=true;
- judgement.querySelectorAll('[data-accuse]').forEach(b=>b.setAttribute('aria-pressed','false'));
+ judgement.querySelectorAll('[data-accuse]').forEach(b=>{
+   b.setAttribute('aria-pressed','false');
+   b.textContent=b.dataset.original;
+ });
+ updateDraft();
  $('final-contact').innerHTML='江梨 <span>正在输入…</span>';
  judgement.querySelector('time').textContent='16:55';
- loadFinalLog(dmHistory);
+ loadFinalLog('dm');
  appendFinalLine([null,'9 月 18 日　16:55']);
  appendFinalLine([null,'（已经三分钟了。她打好了，又删掉。）']);
  appendFinalLine([null,'（她不是在等你劝她。她是在等一个不发的理由。）']);
+ startJudgeClock(finalTimeRemaining);
 }
-function sendFinalChat(key){
- if(finalSent)return;
- if(performance.now()>=finalDeadline)key='timeout';
- finalSent=true;clearInterval(judgeTimer);
- const silent=key==='timeout',group=isFinalGroup(key);
- window.gameHandoff={accusation:silent?null:chosenAccusation,evidenceIds:[...collectedEvidence],hiddenValues:{...foodStats},counterPlays,ending:key,screenshotHanded:!!window.screenshotHanded};
- $('final-choices').hidden=true;
- $('final-contact').textContent=group?'日常速通群（6）':'江梨';
- if(group){loadFinalLog(groupHistory);appendFinalLine([null,'9 月 18 日　16:55'])}
- if(silent){$('judgement-clock').textContent='00:00';judgement.querySelector('time').textContent='17:00'}
- let i=0;
+const privateOnly=new Set(['E09','label','withdrawal','medicine','move']);
+function attachmentText(id){
+ return (ruleById.get(id)??evidence[id]).message;
+}
+function attachmentName(id){
+ return ruleById.get(id)?.title??shortEvidenceTitle(id);
+}
+function renderSelectionGuide(){
+ const missing=missingDirections(attached);
+ const available=missingDirections(foundLinks.keys());
+ renderDirections($('sent-directions'),missing);
+ const need=missing.map(id=>directions[id]).join('、');
+ const tip=$('attachment-tip');
+ if(!missing.length)tip.textContent='三类证据链已选齐。最后的判断和你在群里的选择也会影响结局。';
+ else if(available.length)tip.textContent='缺「'+available.map(id=>directions[id]).join('、')+'」的证据链。点「返回搜证」补连，倒计时会暂停。';
+ else if(attached.size===3)tip.textContent='还缺「'+need+'」。点已选附件取消，再换成对应的证据链。';
+ else tip.textContent='单卡和整链都占一格。想破局，三类证据链各选一条。';
+ const draft=$('follow-up');
+ if(!chosenAccusation)draft.textContent='先选一句话，再选附件。要破局，三类证据链各发一条。';
+ else if(!missing.length)draft.textContent='三类证据链已选齐。';
+ else draft.textContent=(attached.size<3?'江梨可能会问「还有吗？」':'')+'还缺 '+need+' 的证据链。';
+}
+function updateDraft(){
+ const count=attached.size;
+ $('attachment-count').textContent='已选 '+count+' / 3';
+ $('attach-open').textContent=count?'已选 '+count+' / 3 · '+[...attached].map(attachmentName).join('、'):'添加证据链或单条证据　0 / 3';
+ for(const button of $('attachment-list').querySelectorAll('[data-id]')){
+   const active=attached.has(button.dataset.id);
+   button.setAttribute('aria-pressed',String(active));
+   button.disabled=!active&&count===3;
+ }
+ renderSelectionGuide();
+ if(chosenAccusation){
+   const key=computeEndingKey();
+   $('judgement-submit').textContent=isFinalGroup(key)?'发送到群聊':'发送给江梨';
+   $('judgement-submit').disabled=false;
+   for(const button of judgement.querySelectorAll('[data-accuse]')){
+     const selected=button.dataset.accuse===chosenAccusation;
+     button.setAttribute('aria-pressed',String(selected));
+     button.textContent=selected?finalChats[key][0][1]:button.dataset.original;
+   }
+ }
+}
+function renderAttachments(kind){
+ const isChain=kind==='links';
+ const list=$('attachment-list');
+ list.replaceChildren();
+ for(const tab of $('attachment-tabs').children){
+   tab.setAttribute('aria-pressed',String(tab.dataset.kind===kind));
+ }
+ const ids=isChain?[...foundLinks.keys()]:[...collectedEvidence];
+ if(!ids.length)list.append(element('p','board-empty',isChain?'还没有验证过的证据链。返回搜证，打开证据板，点「提示连线」试一组。':'还没有可以附上的证据。'));
+ for(const id of ids){
+   const item=button('',()=>{
+     if(!attached.delete(id)&&attached.size<3)attached.add(id);
+     updateDraft();
+   });
+   item.dataset.id=id;
+   const rule=ruleById.get(id);
+   const title=rule?directions[rule.direction]+' · '+rule.title:evidence[id].t;
+   item.append(element('b','',title),attachmentText(id));
+   if(privateOnly.has(id))item.append(element('small','private-note','仅私发给江梨'));
+   list.append(item);
+ }
+ list.scrollTop=0;
+ updateDraft();
+}
+for(const tab of $('attachment-tabs').children)tab.onclick=()=>renderAttachments(tab.dataset.kind);
+$('attach-open').onclick=()=>{
+ checkLastReplies();
+ syncLinks();
+ renderAttachments(foundLinks.size||!collectedEvidence.size?'links':'cards');
+ attachments.showModal();
+};
+$('attach-close').onclick=()=>attachments.close();
+$('attachment-investigate').onclick=()=>{
+ attachments.close();
+ returnToInvestigation();
+ openEvidenceBoard();
+};
+
+function playFinalLines(lines,done){
+ const revision=finalRevision;
+ let index=0;
  function next(){
-  const line=finalChats[key][i++];
-  if(key==='timeout'&&i===7)judgement.querySelector('time').textContent='19:02';
-  if(key==='de'&&line[0]==='顾晏'){
-    $('final-contact').textContent='顾晏';loadFinalLog(guyanAfterHistory||guYanNightHistory);
-    appendFinalLine([null,'9 月 18 日　16:55']);
-  }
-  appendFinalLine(line);
-  if(i<finalChats[key].length)finalTimer=setTimeout(next,Math.min(2800,Math.max(1300,line[1].length*100)));
-  else{
-    const saved=endingCollection.unlock(key);
-    if(silent&&saved){
-      finalTimer=setTimeout(()=>{if(!repeatInvitation())showEnding(key)},1800);
-      return;
-    }
-    $('final-next').hidden=false;$('final-next').onclick=()=>showEnding(key);
-    const log=$('final-log');log.scrollTop=log.scrollHeight;
-  }
+   if(revision!==finalRevision)return;
+   const line=lines[index++];
+   appendFinalLine(line);
+   const delay=Math.min(2800,Math.max(1300,line[1].length*100));
+   playback.message(index<lines.length?next:()=>{if(revision===finalRevision)done()},delay);
  }
  next();
 }
-function startJudgeClock(){
- clearInterval(judgeTimer);judgeSeconds=300;
- finalDeadline=performance.now()+300000;
- function tick(){
-   judgeSeconds=Math.max(0,Math.ceil((finalDeadline-performance.now())/1000));
-   $('judgement-clock').textContent=String(Math.floor(judgeSeconds/60)).padStart(2,'0')+':'+String(judgeSeconds%60).padStart(2,'0');
-   if(!judgeSeconds)sendFinalChat('timeout');
+function switchConversation(name,history){
+ $('final-contact').textContent=name;
+ loadFinalLog(history);
+ appendFinalLine([null,'9 月 18 日　16:55']);
+}
+function finishFinalChat(key){
+ endingCollection.unlock(key,earnedTruth(key));
+ if(key==='timeout'&&repeatInvitation())return;
+ $('final-next').hidden=false;
+ $('final-next').onclick=()=>showEnding(key);
+ const log=$('final-log');
+ log.scrollTop=log.scrollHeight;
+}
+function showEcho(){
+ switchConversation('速通plus', '');
+ playFinalLines([[null,'江梨退出了群聊。你被拉进了速通plus。'],['顾晏','其实她对自己要求太低，融入不进来也没办法。']],()=>{
+   const form=$('echo-form'), input=form.querySelector('input');
+   form.hidden=false;
+   input.focus();
+   function echo(){input.value='对的对的 🙂'}
+   input.oninput=e=>{if(!e.isComposing)echo()};
+   input.oncompositionend=echo;
+   form.onsubmit=e=>{
+     e.preventDefault();
+     form.hidden=true;
+     appendFinalLine(['沈以','对的对的 🙂']);
+     finishFinalChat('ne');
+   };
+ });
+}
+function sendFinalChat(key){
+ if(finalSent||document.hidden)return;
+ if(rewind.now()>=finalDeadline)key='timeout';
+ finalSent=true;
+ rewind.finalSubmitted();
+ cancelAnimationFrame(judgeTimer);
+ if(attachments.open)attachments.close();
+ const silent=key==='timeout',publicMessage=isFinalGroup(key);
+ const ids=silent?[]:[...attached];
+ const sentLinks=ids.filter(id=>foundLinks.has(id));
+ // 保留交接数据里的历史链名，界面中与公告栏单卡分开选择。
+ window.gameHandoff={accusation:silent?null:chosenAccusation,evidenceIds:ids.filter(id=>!foundLinks.has(id)),
+   linkIds:sentLinks.map(id=>id==='honor-review'?'honor':id),
+   collectedIds:[...collectedEvidence],hiddenValues:{...foodStats},counterPlays,ending:key};
+ $('final-choices').hidden=true;
+ $('final-contact').textContent='江梨';
+ if(silent){
+   $('judgement-clock').textContent='00:00';
+   judgement.querySelector('time').textContent='17:00';
+   const opening=finalChats.timeout.slice(0,5);
+   if(foundLinks.size)opening.splice(2,0,[null,foundLinks.size===linkRules.length?'（每一条线都接上了。可我一句话也没发出去。）':'（我又看了一眼那些连起来的记录。还是晚了。）']);
+   playFinalLines(opening,()=>{
+     judgement.querySelector('time').textContent='19:02';
+     playFinalLines(finalChats.timeout.slice(5),()=>finishFinalChat(key));
+   });
+   return;
  }
- tick();judgeTimer=setInterval(tick,250);
+ const direct=ids.filter(id=>privateOnly.has(id));
+ function addArgument(lines,id,inGroup){
+   lines.push([me,attachmentText(id)]);
+   const chain=ruleById.get(id);
+   if(!chain)return;
+   const [name,reply]=chain.reply;
+   if(name==='江梨'||inGroup)lines.push([name,reply]);
+   else lines.push(['江梨',id==='last'?'他说完以后，好像就没人再问我了。':'这件事，我也想听他自己怎么说。']);
+ }
+ function deliver(){
+   if(publicMessage)switchConversation('日常速通群（6）',group);
+   const [first,...replies]=finalChats[key];
+   const lines=[first];
+   for(const id of ids)if(!publicMessage||!privateOnly.has(id))addArgument(lines,id,publicMessage);
+   if(ids.length<3)lines.push(['江梨','还有吗？']);
+   if(key==='de'){
+     playFinalLines(lines.concat(replies.slice(0,-2)),()=>{
+       switchConversation('顾晏','guyan');
+       const invitation=replies.slice(-2);
+       if(sentLinks.some(id=>ruleById.get(id).direction==='driver'))
+         invitation[0]=['顾晏','连这些都翻到了？那就进来听听我们怎么说吧。'];
+       playFinalLines(invitation,()=>finishFinalChat(key));
+     });
+   }else{
+     if(key==='we'&&sentLinks.includes('label'))replies.splice(2,0,['江梨','去年我也拿她开过玩笑。她后来就不怎么找我吃饭了。']);
+     if(key==='be'&&sentLinks.some(id=>ruleById.get(id).direction==='driver'))
+       replies.push([null,'（明明看见了顾晏留下的痕迹，我最后点的却是另外两个人的名字。）']);
+     if(key==='te'&&sentLinks.includes('move'))replies.push([null,'（江梨把申请表收好。这次，她自己决定什么时候交。）']);
+     if(key==='he'&&sentLinks.includes('time'))replies[1]=['顾晏','……大家都先冷静一下。'];
+     playFinalLines(lines.concat(replies),key==='ne'?showEcho:()=>finishFinalChat(key));
+   }
+ }
+ if(publicMessage&&direct.length){
+   const messages=[];
+   for(const id of direct)addArgument(messages,id,false);
+   messages.push([null,'（切换到日常速通群）']);
+   playFinalLines(messages,deliver);
+ }else deliver();
+}
+
+let pausedAt=null;
+function tickJudgeClock(){
+ const remaining=Math.max(0,Math.ceil((finalDeadline-rewind.now())/1000));
+ const display=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+ if($('judgement-clock').textContent!==display){
+   $('attachment-clock').textContent=$('judgement-clock').textContent=display;
+ }
+ if(!remaining)return sendFinalChat('timeout');
+ judgeTimer=requestAnimationFrame(tickJudgeClock);
+}
+function syncJudgeVisibility(){
+ if(!terminalStarted||finalSent)return;
+ cancelAnimationFrame(judgeTimer);
+ if(document.hidden){
+   pausedAt??=rewind.now();
+   $('attachment-clock').textContent=$('judgement-clock').textContent='时间暂停';
+   return;
+ }
+ if(pausedAt!==null)finalDeadline+=rewind.now()-pausedAt;
+ pausedAt=null;
+ tickJudgeClock();
+}
+document.addEventListener('visibilitychange',syncJudgeVisibility);
+function retryFinalAnswer(){
+ finalRevision++;
+ delete window.gameHandoff;
+ ending.hidden=true;
+ judgement.hidden=false;
+ finalTimeRemaining=300000;
+ chosenAccusation=null;
+ startFinalChat();
+}
+let finalTimeRemaining=300000;
+function startJudgeClock(duration){
+ pausedAt=null;
+ finalDeadline=rewind.now()+duration;
+ syncJudgeVisibility();
 }
 // ---- 结局矩阵：倾向（接梗值≥反串值 → 顺从；否则反串）× 最终判断 ----
-// 1.4 §5.1。只计指向顾晏的不同证据，避免旧版同名小写编号混入。
+// 破局要求实际发出的附件覆盖三个推理方向。
 function computeEndingKey(){
  const join=foodStats.接梗值>=foodStats.反串值;
  if(chosenAccusation==='jiang')return join?'ne':'ce';
  if(chosenAccusation==='wudi-song')return join?'we':'be';
  if(join)return 'de';
- const count=['E04','E05','E06','E07','E08','E09'].filter(id=>collectedEvidence.has(id)).length;
- return count>=3&&foodStats.共谋===1?'he':'te';
+ return !missingDirections(attached).length&&foodStats.共谋===1?'he':'te';
 }
-// 结局文案（第六节原文）
+// 结局文案
 const ENDINGS={
 ne:{kind:'normal ending',title:'同化',body:['江梨退群后，沈以被拉进了速通plus。顾晏在群里发了江梨的朋友圈截图，温和地叹气：“其实她对自己要求太低，融入不进来也没办法。”输入框弹出，无论你打什么字，都会变成群里的一声附和。三个月后，有人问起江梨，沈以回答：“认识，退群了，不太熟。”'],mono:['“上课的时候我抬头看，会发现她坐在教室前排，很认真。”','“不知道什么时候……我们好像生疏了……或许是她退群以后吧。”','“我好像还记得当时在群里打闹的日子，但如今，我好像已经不记得她说话的声音了。”','“我好像被同化了……变成了接梗的一员……变成了一个……串子。”']},
 be:{kind:'bad ending',title:'抓错',body:['沈以私信质问吴迪，吴迪沉默良久后认真道歉：“我确实嘴欠，以后改。”江梨搬去了新宿舍。顾晏在群里温柔号召：“梨搬走了，大家有空去看看她，别让她觉得被孤立。”你解决了看得见的噪音，但制造噪音的人依然站在阳光里。'],mono:['“我好像做了一件好事，但内心深处总是会问起自己……这是真的吗？”','“谁能区分谁是无心之失？或是蓄意而为？”','“亦或是真心玩笑，还是刻意反串？”','“我抓的……真的是真正的串子吗？”']},
@@ -325,21 +682,40 @@ we:{kind:'wrong ending',title:'张冠李戴',body:['你发现了这个群的暗�
 de:{kind:'dark ending',title:'狼狈为奸',body:['你好像发现了幕后黑手是谁，但是为时已晚，顾晏也看见了你眼中的答案。他没有解释，只向你发来了速通plus的邀请。这一次，你没有拒绝。你已经被卷入这个漩涡，只能和他……狼狈为奸。'],mono:['“我们好像画了一个圈，把她拦在了圈外。”','“我当然知道顾晏把我们当做提线木偶，但这又有什么关系呢？”','“毕竟，我满身淤泥，近墨者黑，我早已是他们的一部分。”','“至于那个女孩的命运……和我有什么关系呢？”','“祝她好运。”']},
 timeout:{kind:'？？？ ending',title:'沉默',body:['沈以看着群里的聊天，但是什么都说不出口，他不知道谁是对的，谁又是错的。他看着群里沉默了很久很久……最终江梨像往常一样玩笑似的打出“没事哈哈，我最近状态不太好。”这个群和以前一样，有你和没你好像没什么区别，你觉得这就是一个普通而又正常的群聊。'],mono:['“难道有什么不对的吗，为什么要逼我做出选择呢。”','“我们相互之间的玩笑、打闹不应该的友谊的象征吗？为什么会觉得不舒服？”','“什么排挤，什么敏感，什么串……不都是我们的玩笑吗？”','“难道我早已是行凶的一人？或者受害的一员？”','“这不可能。”']}
 };
-function showEnding(key){clearInterval(judgeTimer);judgement.hidden=true;const data=ENDINGS[key]||ENDINGS.timeout;ending.classList.toggle('he',key==='he');$('ending-kind').textContent=data.kind;$('ending-title').textContent=data.title;const body=$('ending-body');body.replaceChildren();for(const p of data.body){const el=document.createElement('p');el.textContent=p;body.append(el)}const mono=$('ending-mono');mono.replaceChildren();for(const line of data.mono){const p=document.createElement('p');p.textContent=line;mono.append(p)}ending.hidden=false}
-$('investigation-start').onclick=enterInvestigation;$('investigation-map').onclick=()=>{$('map').classList.add('show')};let observeTimer;$('investigation-observe').onclick=()=>{if(!investigationActive||$('map').classList.contains('show'))return;const scene=document.querySelector('.scene');scene.classList.add('show-clues');clearTimeout(observeTimer);observeTimer=setTimeout(()=>scene.classList.remove('show-clues'),5000)};$('investigation-evidence').onclick=()=>{if(!investigationActive)return;renderEvidence();showJudgementEvidencePreview()};$('investigation-judge').onclick=()=>libraryButton.click();
-function showJudgementEvidencePreview(){const list=$('evidence-preview-list');list.replaceChildren();for(const id of collectedEvidence){const li=document.createElement('li');li.textContent=evidence[id]?.t||id;list.append(li)}if(!list.children.length){const li=document.createElement('li');li.textContent='目前尚未收集证据。';list.append(li)}evidencePreview.showModal()}
-judgement.querySelectorAll('[data-accuse]').forEach(button=>button.onclick=()=>{chosenAccusation=button.dataset.accuse;
- const draft=finalChats[computeEndingKey()][0][1];
- $('judgement-submit').title=draft;
- judgement.querySelectorAll('[data-accuse]').forEach(b=>{
-   if(!b.dataset.original)b.dataset.original=b.textContent;
-   b.textContent=b===button?draft:b.dataset.original;
- });
- judgement.querySelectorAll('[data-accuse]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));$('judgement-submit').textContent=isFinalGroup(computeEndingKey())?'发送到群聊':'发送给江梨';$('judgement-submit').disabled=false});
+function earnedTruth(key){
+ return key==='he'&&foundLinks.size===linkRules.length&&collectedEvidence.has('E09');
+}
+function showEnding(key){
+ cancelAnimationFrame(judgeTimer);
+ judgement.hidden=true;
+ const data=ENDINGS[key]||ENDINGS.timeout;
+ ending.classList.toggle('he',key==='he');
+ $('ending-kind').textContent=data.kind;
+ $('ending-title').textContent=data.title;
+ const body=$('ending-body'),mono=$('ending-mono');
+ body.replaceChildren(...data.body.map(text=>element('p','',text)));
+ const lines=[...data.mono];
+ if((key==='ne'||key==='ce')&&foundLinks.size){
+   const text=key==='ne'?'我明明把那些话一条条接起来了。轮到我开口，手指还是按了「对的对的」。':'连起来的记录还在。最后被他们当成笑话的，是我发出去的那句话。';
+   lines.unshift('“'+text+'”');
+ }
+ if(key==='te'){
+   if(missingDirections(attached).length)lines.push('（再想一遍，我还有哪一段没讲清楚？）');
+   else if(foodStats.共谋!==1)lines.push('（我翻回入群那天。起哄的时候，我接过几次话，又有几次选择了沉默？）');
+ }
+ mono.replaceChildren(...lines.map(text=>element('p','',text)));
+ $('truth-open').hidden=!earnedTruth(key);
+ ending.hidden=false;
+ ending.scrollTop=0;
+}
+for(const button of judgement.querySelectorAll('[data-accuse]')){
+ button.dataset.original=button.textContent;
+ button.onclick=()=>{
+   chosenAccusation=button.dataset.accuse;
+   updateDraft();
+ };
+}
 $('judgement-submit').onclick=()=>{if(chosenAccusation)sendFinalChat(computeEndingKey())};
 $('judgement-silent').onclick=()=>sendFinalChat('timeout');
-$('ending-back').hidden=true;$('ending-restart').onclick=()=>location.reload();
-// 接管旧演示动作：玩家收下线索，而不是发进群里。宋璐手机草稿拍照会让警觉值 +2（反侦察代价）。
-$('share').textContent='收集这条证据';$('share').onclick=()=>{if(selected&&evidence[selected]){collectEvidenceId(selected);if(evidence[selected].alert)foodStats.警觉值+=evidence[selected].alert}$('detail').close()};
-$('hand-shot').onclick=()=>{window.screenshotHanded=true;$('hand-shot').hidden=true;$('description').textContent+='\n\n她收下了截图，看了很久。\n“……我以为的‘不对劲’，算不算数？”\n你说：“算。”'};
-const investigationAdvance=advanceIntro;advanceIntro=function(){if(introReady&&aftermathStage==='morning'&&afterFinish){showInvestigationIntro();return}investigationAdvance()};
+
+$('ending-restart').onclick=()=>location.reload();

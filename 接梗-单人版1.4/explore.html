@@ -1,234 +1,169 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>接梗 · 搜证交互样板</title><style>
-*{box-sizing:border-box}body{margin:0;background:#182b30;color:#e9eee8;font:16px system-ui;overflow:hidden}button,input{font:inherit}button{cursor:pointer}.scene{height:100dvh;position:relative;background:linear-gradient(155deg,#5f7c7d 0%,#344e54 60%,#23383c 60%);overflow:hidden}.heading{position:absolute;top:5%;left:5%;z-index:1}h1{font:32px serif;margin:8px 0}.heading small{letter-spacing:3px;color:#c4d3cd}.board{position:absolute;left:30%;top:15%;width:48%;height:30%;background:#173e35;border:9px solid #857866;box-shadow:0 12px 25px #142c3055;display:grid;place-items:center;color:#b5cbb4;font:24px serif}.window{position:absolute;right:4%;top:10%;width:13%;height:40%;border:8px solid #b7c6c1;background:linear-gradient(140deg,#d8dfbe,#84a4a5);box-shadow:-65px 100px 100px #d6dfaf22}.desk{position:absolute;width:28%;height:19%;background:#a58c6b;transform:skewY(-4deg);border-bottom:30px solid #584c3f;box-shadow:0 30px 25px #12272e55}.desk.a{left:12%;bottom:16%}.desk.b{left:49%;bottom:24%}.hotspot{position:absolute;background:#f0eadb;color:#293c3b;border:1px solid #9b917e;padding:12px 18px;box-shadow:3px 6px 0 #25393733;transform:rotate(-5deg)}#paper{left:18%;bottom:31%}#pc{left:55%;bottom:39%;background:#263c40;color:#c4dcd3;border:5px solid #172a2e;transform:none}#bin{left:85%;bottom:14%;background:#50686a;color:white;transform:none}.bottom{position:absolute;bottom:25px;left:5%;font-size:14px;color:#c2cfca}.launcher{position:fixed;right:25px;bottom:25px;width:62px;height:74px;border-radius:12px;background:#172627;border:3px solid #9baaa1;color:#d8e5d5;font-size:27px;box-shadow:0 8px 30px #0005}.launcher span{position:absolute;right:-7px;top:-7px;background:#b85040;border-radius:50%;font:13px system-ui;padding:4px 7px}.phone{display:none;position:fixed;right:24px;bottom:24px;width:340px;height:min(590px,88dvh);background:#f3f5ef;color:#273f37;border:5px solid #243736;border-radius:23px;box-shadow:0 18px 70px #0007;z-index:5;overflow:hidden;flex-direction:column}.phone.open{display:flex}.bar{background:#dfe6de;display:flex;align-items:center;justify-content:space-between;padding:10px 13px;touch-action:none;cursor:move;font-size:13px}.bar button{border:0;background:none;color:#344d43;font-size:18px}.phone h2{font-size:16px;padding:14px;margin:0;border-bottom:1px solid #dbe3d8}.messages{flex:1;overflow:auto;padding:16px}.msg{margin-bottom:18px;font-size:14px;line-height:1.6}.msg small{display:block;color:#7c8e80;margin-bottom:5px}.msg p{margin:0;background:white;padding:10px;border:1px solid #e0e5db;border-radius:4px;white-space:pre-wrap}.msg.self p{background:#dbe8d5}.compose{display:flex;padding:12px;gap:6px;border-top:1px solid #dbe3d8}.compose input{width:0;flex:1;min-width:0;padding:9px;border:1px solid #cad7c8;border-radius:4px;font-size:16px}.compose button,dialog button{background:#315c4a;color:white;border:0;padding:10px;border-radius:4px}dialog{width:min(480px,90vw);border:0;padding:30px;color:#283e35;background:#f7f7ee;box-shadow:0 20px 90px #0005}dialog::backdrop{background:#10232688}dialog p{line-height:1.9;white-space:pre-line}dialog menu{padding:0;display:flex;gap:10px;flex-wrap:wrap}.full{inset:12px!important;width:auto!important;height:auto!important;max-width:650px;margin:auto}@media(max-height:450px){.phone{height:94dvh;width:310px;bottom:3dvh}.heading h1{font-size:24px}.bottom{font-size:12px;max-width:65%}}@media(max-width:500px){.phone{width:calc(100vw - 24px);right:12px}.board{left:12%;top:25%;width:76%;height:22%}.heading{top:3%}.hotspot{font-size:14px;padding:10px}#bin{left:74%}}
-</style><style>.window{cursor:pointer;color:#263e3a}.window span{position:absolute;bottom:12%;left:0;right:0;background:#e6e9d8d9;padding:6px;font-size:13px}.map{display:none;position:fixed;inset:0;z-index:4;background:#d9dfd3;color:#243d37;padding:7vh 8vw}.map.show{display:block}.map h2{font:38px serif}.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:780px}.places button{min-height:110px;background:#eff1e8;border:1px solid #8b9a89;color:#243d37;text-align:left;padding:20px;font-size:19px}.places small{display:block;color:#738277;font-size:14px;margin-top:8px}@media(max-width:600px){.places{grid-template-columns:1fr}.places button{min-height:70px}.window{display:block;right:2%;top:23%;width:16%;height:28%;border-width:4px}.window span{font-size:11px;writing-mode:vertical-rl;margin:auto}}</style><style>.scene{background:#e7d6ba url("classroom.jpg") center/100% 100% no-repeat}.board,.desk{display:none}.heading{top:2%;left:2%;padding:8px 15px;background:#203e36c9}.heading h1{font-size:22px;margin:2px 0}.heading p{font-size:12px;margin:0}.window{top:12%;right:2%;width:16%;height:54%;border:0;background:transparent;box-shadow:none;border-radius:0}.window span{left:auto;right:10%;bottom:6%;background:#f1e8d4e8}.hotspot{background:transparent!important;color:transparent!important;border:0!important;box-shadow:none!important;transform:none!important}.hotspot:focus-visible{opacity:1;color:#fff!important;background:#203e36bb!important;outline:2px solid #f8eac4;outline-offset:2px}#ev9{left:27%;bottom:4%;width:24%;height:24%}#ev10{left:29%;top:31%;width:12%;height:18%}#ev11{left:89%;bottom:6%;width:10%;height:25%}#ev13{left:52%;top:52%;width:14%;height:10%}.bottom{background:#203e36ba;padding:6px 12px;left:2%;bottom:2%;font-size:12px}@media(max-width:600px){.scene{background-size:auto 100%;background-position:center}.window{right:0;top:16%;width:19%;height:52%}.window span{writing-mode:horizontal-tb;font-size:10px}#ev9{left:28%;bottom:6%;width:22%;height:20%}#ev10{left:24%;top:32%;width:19%;height:18%}#ev11{right:0;left:auto;bottom:8%;width:13%;height:25%}#ev13{left:42%;top:55%;width:22%;height:9%}}</style><style>
-.hotspot::before,.cafeteria-spot::before,.dorm-spot::before,.library-spot::before{content:'';position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,#fff6d0 0%,#ffe9a8aa 45%,transparent 72%);box-shadow:0 0 14px 5px #ffe08255;opacity:0;pointer-events:none}
-.scene.show-clues .hotspot::before,.scene.show-clues .cafeteria-spot::before,.scene.show-clues .dorm-spot::before,.scene.show-clues .library-spot::before,.hotspot:focus-visible::before,.cafeteria-spot:focus-visible::before,.dorm-spot:focus-visible::before,.library-spot:focus-visible::before{animation:spot-pulse 2.4s ease-in-out infinite;opacity:1}
-@keyframes spot-pulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.45);opacity:1}}
-.spot-expired::before{display:none}
-.scene.cafeteria{background:#d5c8ae url("cafeteria.png") center/100% 100% no-repeat}
-.scene.cafeteria .window{top:14%;right:0;width:14%;height:46%}
-.scene.cafeteria .window span{right:10%;bottom:4%}
-.scene.cafeteria .cafeteria-spot{display:block}
-.cafeteria-spot{display:none;position:absolute;border:0;background:transparent;color:transparent;cursor:pointer}
-.cafeteria-spot:focus-visible{opacity:1;background:#203e36bb;color:white;outline:2px solid #f8eac4}
-#ev1{left:37%;bottom:20%;width:43%;height:13%}#ev2{left:9%;top:54%;width:11%;height:7%}
-@media(max-width:600px){.scene.cafeteria{background-size:auto 100%;background-position:center}.scene.cafeteria .window{right:0;top:16%;width:15%;height:40%}#ev1{left:22%;bottom:20%;width:65%;height:13%}#ev2{left:0;top:54%;width:12%;height:7%}}
-</style><style>
-.scene.dorm{background:#b4aca0 url("dorm-corridor.png") center/100% 100% no-repeat}
-.scene.dorm .heading{left:auto;right:3%;top:2%}
-.scene.dorm .window{left:68%;right:auto;top:30%;width:13%;height:32%}
-.scene.dorm .window span{left:0;right:auto;bottom:1%}
-.scene.dorm .dorm-spot{display:block}
-.dorm-spot{display:none;position:absolute;border:0;background:transparent;color:transparent;cursor:pointer}
-.dorm-spot:focus-visible{opacity:1;background:#203e36bb;color:white;outline:2px solid #f8eac4}
-#ev4{left:1%;top:5%;width:24%;height:50%}#ev5{left:6%;top:58%;width:14%;height:9%}#ev15{left:39%;top:65%;width:12%;height:22%}#ev17{right:8%;top:72%;width:10%;height:12%}
-@media(max-width:600px){.scene.dorm{background-size:auto 100%;background-position:center}.scene.dorm .heading{left:auto;right:2%;top:2%}.scene.dorm .window{left:69%;top:35%;width:16%;height:25%}#ev4{left:0;top:10%;width:13%;height:42%}#ev5{left:2%;top:56%;width:16%;height:8%}#ev15{left:39%;top:65%;width:15%;height:20%}#ev17{right:4%;top:74%;width:13%;height:11%}}
-</style><style>
-.scene.library{background:#c6b49d url("library.png") center/100% 100% no-repeat}
-.scene.library .heading{left:auto;right:3%;top:2%}
-.scene.library .window{left:1%;right:auto;top:19%;width:14%;height:46%}
-.scene.library .window span{left:4%;right:auto;bottom:5%}
-.scene.library .library-spot{display:block}
-.library-spot{display:none;position:absolute;border:0;background:transparent;color:transparent;cursor:pointer}
-.library-spot:focus-visible{opacity:1;background:#203e36bb;color:white;outline:2px solid #f8eac4}
-#ev18{left:26%;top:64%;width:13%;height:10%}#ev19{left:39%;top:70%;width:11%;height:9%}#ev20{left:12%;top:60%;width:10%;height:10%}
-@media(max-width:600px){.scene.library{background-size:auto 100%;background-position:center}.scene.library .heading{right:2%;top:2%}.scene.library .window{left:0;top:24%;width:14%;height:40%}#ev18{left:22%;top:66%;width:15%;height:9%}#ev19{left:38%;top:71%;width:13%;height:8%}#ev20{left:4%;top:62%;width:12%;height:9%}}
-</style><style>
-.map{background:#e9dfbd url("campus-map.png") center/100% 100% no-repeat;padding:0;overflow:hidden}
-.map>small{position:absolute;left:2.5%;top:3%;padding:7px 11px;background:#f9f2dddf;color:#3d5448;font-size:13px;letter-spacing:2px}
-.map h2{position:absolute;left:2.5%;top:7%;margin:0;padding:7px 13px;background:#f9f2dddf;color:#30483d;font-size:clamp(20px,2.2vw,34px)}
-.places{display:contents}
-.places button{position:absolute;min-height:0;width:auto;max-width:26%;padding:9px 15px;background:#f8f0dce8;border:1px solid #7c8d75;border-radius:5px;box-shadow:0 3px 9px #22352a66;color:#263d36;text-align:center;font-size:clamp(13px,1.5vw,21px);font-family:serif;white-space:nowrap;transition:transform .15s,background .15s}
-.places button:hover,.places button:focus-visible{transform:translateY(-3px);background:#fff9e7;outline:2px solid #496d56}
-.places button small{display:none}
-.places button[data-place="教室"]{left:17%;top:31%}
-.places button[data-place="图书馆"]{left:58%;top:44%}
-.places button[data-place="食堂"]{left:25%;top:78%}
-.places button[data-place="宿舍走廊"]{left:71%;top:81%}
-@media(max-width:600px){.map{background-size:100% 100%}.map>small{left:2%;top:2%;font-size:10px}.map h2{left:2%;top:6%;font-size:20px}.places button{padding:6px 8px;font-size:12px;white-space:normal;min-height:0}.places button[data-place="教室"]{left:11%;top:30%}.places button[data-place="图书馆"]{left:58%;top:43%}.places button[data-place="食堂"]{left:20%;top:77%}.places button[data-place="宿舍走廊"]{left:69%;top:79%}}
-</style><style>
-.splash{position:fixed;inset:0;z-index:10;background:#203c3b url("opening.png") center/cover no-repeat;display:flex;align-items:center;color:#f3eee2}
-.splash[hidden]{display:none}
-.splash-content{margin-left:8%;max-width:470px;text-shadow:0 3px 14px #0d282ab0}
-.splash small{font-size:14px;letter-spacing:.35em;color:#dddbc9}
-.splash h1{font:clamp(54px,7vw,108px) serif;letter-spacing:.12em;margin:16px 0 8px}
-.splash p{font:clamp(15px,1.8vw,22px) serif;line-height:1.6;margin:0 0 42px;color:#e0e4d8}.splash-hint{margin:-24px 0 38px!important;max-width:430px;padding:11px 14px;border-left:3px solid #e9d08a99;background:#12282673;font:14px/1.9 system-ui!important;color:#ddd8c4!important}
-.splash button{padding:13px 32px;border:1px solid #e4decb;background:#e9e4d7e8;color:#203c38;font:18px serif;letter-spacing:.12em;box-shadow:0 7px 20px #10232255}
-.splash button:hover,.splash button:focus-visible{background:#fff6e4;outline:2px solid #f5eac4;outline-offset:3px}
-@media(max-width:600px){.splash{background-position:58% center}.splash:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#163233bf,transparent)}.splash-content{position:relative;margin:0 7%;max-width:80%}.splash p{margin-bottom:30px}}
-
-.intro{position:fixed;inset:0;z-index:9;display:none;overflow:hidden;background:#1d302c url("dorm-lobby.png") center/cover no-repeat;color:#263b35}
-.intro.show{display:block}.intro:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#172b2820 45%,#10201f75);pointer-events:none}
-.intro-person{position:absolute;bottom:0;height:min(82vh,850px);width:auto;max-width:48vw;object-fit:contain;object-position:bottom;z-index:1;pointer-events:none}
-.intro-person.manager{left:5%}.intro-person.student{right:5%}
-.intro-dialogue{position:absolute;z-index:3;left:5%;right:5%;bottom:4%;padding:18px 24px 13px;background:#f3eee2ed;border:1px solid #fff9;box-shadow:0 10px 35px #0004;border-radius:18px;min-height:142px;color:#283b34;cursor:pointer}
-.intro-speaker{font:19px serif;color:#607b64;margin-bottom:8px}.intro-text{font-size:18px;line-height:1.7;white-space:pre-line;min-height:48px}.tap-tip{margin-top:6px;text-align:right;font-size:13px;color:#738276;letter-spacing:.04em}
-.intro-phone{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(450px,88vw);height:min(790px,82vh);padding:0;background:#f3f4ef;color:#273c34;border:9px solid #263a36;border-radius:38px;box-shadow:0 18px 60px #0008;display:none;overflow:hidden}
-.intro-phone.show{display:block}#phone-lock[hidden],#phone-chat[hidden]{display:none!important}.phone-status{height:34px;padding:7px 17px 0;display:flex;justify-content:space-between;font-size:12px;font-weight:600;background:#f3f4ef}.phone-lock{height:calc(100% - 34px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;background:linear-gradient(145deg,#dce6d4,#eef0e2 55%,#dce4d3);text-align:center}.lock-time{font-size:54px;font-weight:300;letter-spacing:.04em}.lock-date{font-size:15px;color:#687b6c;margin:5px 0 38px}.lock-notice{width:100%;padding:16px;text-align:left;background:#ffffffd9;border:1px solid #fff;border-radius:16px;box-shadow:0 5px 18px #5a695322}.lock-notice small{display:block;color:#64776b;margin-bottom:6px}.lock-notice strong{font-size:16px}.lock-notice p{margin:6px 0 0;font-size:14px;color:#53645b}
-.phone-chat{height:calc(100% - 34px);display:flex;flex-direction:column;background:#f5f5f2}.chat-head{height:54px;flex:none;display:grid;grid-template-columns:42px 1fr 42px;align-items:center;background:#f5f5f2;border-bottom:1px solid #dedfdb;font-size:16px;font-weight:600;text-align:center}.chat-back{position:relative;border:0;background:none;color:#394c42;font-size:30px;line-height:1;padding:0 0 3px 7px;text-align:left}.unread-badge{position:absolute;top:2px;left:24px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#e94e4e;color:white;font:10px system-ui;font-weight:700}.head-menu{text-align:right;padding-right:15px;font-size:20px;letter-spacing:2px;font-weight:400}.chat-log{flex:1;min-height:0;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}.chat-time{align-self:center;padding:3px 9px;color:#879087;font-size:11px}.chat-row{display:flex;align-items:flex-start;gap:8px;animation:pop-in .32s ease-out both}.chat-row.self{flex-direction:row-reverse}.chat-photo{display:block;width:132px;height:176px;object-fit:contain;border-radius:3px;background:#edf1e8}.chat-bubble.image-bubble{padding:3px;background:#a8d88d}.chat-avatar{width:34px;height:34px;flex:none;border-radius:8px;display:grid;place-items:center;color:white;font-size:14px;font-weight:600;box-shadow:0 1px 3px #0002}.chat-content{max-width:78%;display:flex;flex-direction:column;align-items:flex-start}.chat-row.self .chat-content{align-items:flex-end}.chat-name{font-size:11px;color:#7e887f;margin:0 0 4px 2px}.chat-bubble{padding:9px 11px;background:white;border-radius:4px 12px 12px 12px;font-size:14px;line-height:1.45;color:#293c33;box-shadow:0 1px 2px #0000000a}.chat-row.self .chat-bubble{background:#a8d88d;border-radius:12px 4px 12px 12px}.action-card{display:none;flex:none;padding:10px 12px 9px;background:#eef0eb;border-top:1px solid #d9ddd6}.action-card.show{display:block}.action-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:13px;color:#526458}.action-options{display:grid;grid-template-columns:1fr;gap:5px}.action-options button{padding:7px 10px;border:1px solid #d5dcd2;border-radius:8px;background:#fff;color:#304239;text-align:left;font-size:13px}.action-options button:hover,.action-options button:focus-visible{background:#e3efdb;outline:1px solid #9db58e}.action-clock{font-variant-numeric:tabular-nums;color:#607b64;font-weight:600}
-.contacts-list{flex:1;min-height:0;overflow:auto;background:#f5f5f2}.contacts-label{padding:9px 14px;font-size:12px;color:#8a938b;background:#f0f1ee}.contact-row{width:100%;min-height:70px;border:0;border-bottom:1px solid #e7e8e4;background:#fff;display:flex;align-items:center;gap:11px;padding:9px 14px;text-align:left;color:#2e4237}.contact-avatar{width:43px;height:43px;flex:none;border-radius:8px;background:#9c8aaf;color:white;display:grid;place-items:center;font-weight:600}.contact-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.contact-info small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#89918a;font-size:12px}.contact-unread{width:19px;height:19px;border-radius:50%;background:#e94e4e;color:white;display:grid;place-items:center;font-size:11px}.quick-reply{flex:none;padding:10px 12px;border-top:1px solid #e0e1dc;background:#f7f8f5}.quick-reply button{padding:7px 10px;border:1px solid #d5dcd2;border-radius:8px;background:#fff;color:#304239;text-align:left;font-size:13px}.wechat-toast{position:absolute;z-index:8;top:40px;left:12px;right:12px;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:#fffffff2;box-shadow:0 6px 24px #0003;animation:pop-in .3s ease-out both}.toast-mark{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:9px;background:#69b96b;color:white;font-weight:700}.toast-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.toast-copy small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#647168;font-size:12px}.toast-app{align-self:flex-start;color:#8c938d;font-size:10px}#contacts-list[hidden],#chat-log[hidden],#quick-reply[hidden],#wechat-toast[hidden],#back-unread[hidden],#contact-unread[hidden],#contact-jiangli[hidden]{display:none!important}
-.phone-input{height:56px;flex:none;border-top:1px solid #e0e1dc;padding:9px 12px;color:#a1a79f;font-size:13px}.phone-input span{display:block;border-radius:7px;background:#fff;padding:8px 10px}.phone-continue{position:absolute;z-index:5;left:50%;bottom:2.5%;transform:translateX(-50%);color:#fff;background:#1c2d2bd9;padding:8px 17px;border-radius:18px;font-size:13px;display:none;white-space:nowrap}.phone-continue.show{display:block}
-@keyframes pop-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:600px){.intro{background-position:center}.intro-person{height:min(52vh,460px);max-width:70vw}.intro-person.manager{left:-2%}.intro-person.student{right:-2%}.intro-dialogue{left:3%;right:3%;bottom:2%;padding:14px 16px 10px;min-height:120px;border-radius:16px}.intro-text{font-size:16px}.intro-phone{width:min(400px,88vw);height:min(760px,78vh);border-width:7px;border-radius:32px}.chat-log{gap:7px;padding:8px}.chat-bubble{font-size:13px;padding:8px 10px}.chat-avatar{width:31px;height:31px}}
-</style><style>
-.prologue{position:fixed;inset:0;z-index:11;display:none;background:#182522 url("rain-classroom.png") center/cover no-repeat;color:#f4f2e9}.prologue.show{display:block}.prologue:before{content:"";position:absolute;inset:0;background:#10221f35;pointer-events:none}.prologue-paper-spot{position:absolute;left:48%;top:66%;width:42px;height:42px;border:0;border-radius:50%;background:radial-gradient(circle,#fff8d9 0,#ffe3a688 22%,transparent 68%);box-shadow:0 0 20px #f8df9a88;animation:spot-pulse 2.4s infinite;cursor:pointer}.prologue-paper-spot:hover{background:radial-gradient(circle,#fff8d9 0,#ffe3a688 22%,transparent 68%)}.prologue-caption{position:absolute;left:6%;bottom:8%;padding:10px 14px;background:#172e29b8;font:19px/1.7 serif}.prologue-form-screen{position:absolute;inset:0;display:none;place-items:center;background:#14231fe6}.prologue-form-screen.show{display:grid}.prologue-form-screen img{max-width:90vw;max-height:82vh;object-fit:contain}.prologue-hint{position:absolute;bottom:4%;left:0;right:0;text-align:center;color:#e5ece5;font-size:13px}.prologue-phone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(450px,88vw);height:min(790px,82vh);border:9px solid #263a36;border-radius:38px;background:#f5f5f2;color:#293c33;box-shadow:0 18px 60px #0008;overflow:hidden;display:none;flex-direction:column}.prologue-phone.show{display:flex}.prologue-lock{height:100%;background:linear-gradient(145deg,#dce6d4,#eef0e2 55%,#dce4d3);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center}.prologue-lock .lock-notice{width:100%;text-align:left;cursor:pointer}.prologue-chat-screen{display:none;min-height:0;flex:1;flex-direction:column}.prologue-chat-screen.show{display:flex}.prologue-chat-screen .chat-log{flex:1}.prologue-dialogue{position:absolute;z-index:3;left:5%;right:5%;bottom:4%;padding:18px 24px 13px;background:#f3eee2ed;border:1px solid #fff9;box-shadow:0 10px 35px #0004;border-radius:18px;min-height:142px;color:#283b34;display:none;cursor:pointer}.prologue-dialogue.show{display:block}.prologue-person{position:absolute;bottom:0;left:5%;height:min(82vh,850px);max-width:48vw;object-fit:contain;display:none}.prologue-person.show{display:block}.prologue-profile{position:absolute;inset:34px 0 0;background:#f5f5f2;color:#34443b;padding:18px;overflow:auto;display:none}.prologue-profile.show{display:block}.prologue-profile-head{display:flex;gap:12px;align-items:center;border-bottom:1px solid #ddd;padding-bottom:14px}.prologue-profile-avatar{width:54px;height:54px;border-radius:8px;background:#9c8aaf;color:white;display:grid;place-items:center}.prologue-moments{margin-top:18px;border-top:7px solid #eceeea;padding-top:14px}.prologue-moment{display:flex;gap:10px}.prologue-moment-body{flex:1}.prologue-moment-body b{color:#607b8f}.prologue-moment-body small{color:#89958c}.prologue-screenshot{width:100%;max-width:230px;padding:10px;background:#e8e9e7;border:1px solid #d2d5d2;margin:9px 0;cursor:zoom-in}.prologue-screenshot div{padding:8px;background:white;color:#52665c;font-size:12px}.prologue-screenshot strong{display:block;background:white;padding:8px;font-size:13px;font-weight:400}.prologue-toast{position:absolute;z-index:8;top:40px;left:12px;right:12px;display:none;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:#fffffff2;box-shadow:0 6px 24px #0003;color:#33463a;cursor:pointer}.prologue-toast.show{display:flex}.prologue-toast .toast-copy small{display:block}.prologue-dim{position:absolute;inset:0;background:#14231f99;display:none;z-index:2}.prologue-dim.show{display:block}@media(max-width:600px){.prologue-person{height:min(52vh,460px);max-width:70vw;left:-2%}.prologue-dialogue{left:3%;right:3%;bottom:2%;padding:14px 16px 10px;min-height:120px}.prologue-phone{border-width:7px;border-radius:32px}}
-.prologue-form-image{position:relative;max-width:90vw;max-height:82vh;transform-origin:55% 72%;animation:paper-lift .38s ease-out both}.prologue-form-image img{display:block;max-width:90vw;max-height:82vh;object-fit:contain}.prologue-form-image span{position:absolute;top:14%;left:34%;font:clamp(16px,2.5vw,30px) serif;color:#252c28;letter-spacing:.12em;pointer-events:none}.prologue-form-screen.put-down .prologue-form-image{animation:paper-down .35s ease-in both}.prologue-phone.pick-up{animation:phone-lift .4s ease-out both}.prologue-phone.put-down{animation:phone-down .35s ease-in both}.prologue-cat{display:block;width:160px;max-width:100%;height:auto;margin-bottom:5px}.prologue-name{border:0;background:none;padding:0;color:#4773a4;font:inherit;cursor:pointer}.prologue-back{border:0;background:none;color:#4773a4;font:15px system-ui;padding:0 0 14px;cursor:pointer}@keyframes paper-lift{from{opacity:.4;transform:translateY(70px) scale(.76) rotate(-6deg)}to{opacity:1;transform:none}}@keyframes paper-down{to{opacity:0;transform:translateY(100px) scale(.68) rotate(7deg)}}@keyframes phone-lift{from{opacity:0;transform:translate(-50%,30%) scale(.78) rotate(-8deg)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes phone-down{to{opacity:0;transform:translate(-50%,50%) scale(.8) rotate(7deg)}}
-.prologue-form-print{position:absolute;inset:11% 10% 8%;color:#343b3b;font:clamp(11px,1.3vw,18px)/1.8 serif;pointer-events:none}.prologue-form-print span{position:static;color:inherit;letter-spacing:normal;font:inherit}.prologue-form-print h2{text-align:center;font:700 clamp(18px,2.3vw,30px) serif;letter-spacing:.08em;margin:0 0 2em}.prologue-form-row{display:flex;justify-content:space-between;gap:1em;border-bottom:1px solid #a6aaa8;padding:5px 0;margin-bottom:1.2em}.prologue-form-print p{margin-top:2em}.prologue-form-print .prologue-form-sign{position:absolute;bottom:2%;right:27%;margin:0}.prologue-form-image>span{display:none}.prologue-profile{padding:0!important}.prologue-profile-nav{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#f5f5f2;border-bottom:1px solid #e4e5e0}.prologue-profile-nav .prologue-back{font-size:28px;line-height:1;padding:0}.prologue-profile-head{padding:18px!important}.prologue-profile-head small{display:block;margin-top:6px;color:#849086}.prologue-moments{margin:0!important;border:0!important;padding:0!important}.prologue-moments-cover{height:120px;background:linear-gradient(145deg,#7a9186,#b7c5b6);position:relative;color:white;text-align:right;padding:18px}.prologue-moments-cover .prologue-profile-avatar{position:absolute;right:15px;bottom:-16px;border:3px solid white}.prologue-moment{padding:28px 14px 14px!important;border-bottom:1px solid #e5e7e3}.prologue-screenshot{max-width:250px!important;background:#e5e6e4!important;padding:0!important;border:1px solid #d4d5d1!important}.prologue-shot-header{text-align:center;padding:8px!important;background:#f6f6f4!important;color:#777!important}.prologue-shot-message{padding:24px 8px 24px 0;display:flex;align-items:center;gap:6px;overflow:hidden}.prologue-shot-crop{flex:none;width:26px;height:30px;margin-left:-15px;border-radius:5px;background:#a9b5aa}.prologue-shot-message span:last-child{display:block;background:#fff;padding:8px;border-radius:5px;font-size:12px}.prologue-moment-body small{display:block;margin-top:8px}
-.prologue-input{background:#f5f5f2}.prologue-profile-head{background:linear-gradient(145deg,#e3e9e1,#f5f5f2)}.prologue-profile-head small{font-size:12px;color:#8b938c}.prologue-image-view{position:absolute;z-index:10;inset:34px 0 0;background:#222b29f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:white;cursor:zoom-out}.prologue-image-view[hidden]{display:none}.prologue-screenshot-large{width:88%;max-width:none!important;min-height:190px;transform:none!important;cursor:zoom-out}.prologue-screenshot-large .prologue-shot-message{padding:38px 10px 38px 0}.prologue-screenshot-large .prologue-shot-message span:last-child{font-size:15px}
-.prologue-profile-head{min-height:112px;padding:18px 16px!important;align-items:center}.prologue-profile-head>div:last-child{display:flex;flex-direction:column;justify-content:center}.prologue-profile-head b{font-size:18px}.prologue-profile-head small{margin-top:7px;font-size:12px;color:#8b938c}.prologue-moments-cover{height:150px;background:linear-gradient(115deg,#7f998b,#a4b9aa);padding:18px}.prologue-cover-label{position:absolute;right:18px;top:18px;font-size:16px;color:white}.prologue-cover-identity{position:absolute;right:17px;bottom:-57px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#35463d}.prologue-cover-identity .prologue-profile-avatar{position:static;border:3px solid white;width:56px;height:56px;box-shadow:0 2px 7px #0003}.prologue-cover-identity b{font-size:14px}.prologue-moment{margin-top:62px;padding-top:14px!important}
-.prologue-cover-identity{right:16px;bottom:-42px;flex-direction:row;align-items:center;gap:12px}.prologue-cover-identity .prologue-profile-avatar{width:58px;height:58px;flex:none}.prologue-cover-name{display:flex;flex-direction:column;align-items:flex-end;gap:5px;color:#34453b;text-shadow:none}.prologue-cover-name b{font-size:17px}.prologue-cover-name small{font-size:12px;color:#858f87;white-space:nowrap}.prologue-moment{margin-top:66px}
-.intro-thought{position:absolute;z-index:6;left:5%;right:5%;bottom:4%;padding:16px 22px;background:#f3eee2ed;color:#607b64;border:1px solid #fff9;border-radius:18px;box-shadow:0 10px 35px #0004;display:none;font:19px serif;cursor:pointer}.intro-thought.show{display:block}.intro-thought p{color:#283b34;font:17px/1.6 system-ui;margin:8px 0}.intro-thought small{display:block;text-align:right;color:#738276;font:12px system-ui}.prologue-black{position:absolute;inset:0;z-index:20;background:#080d0c;opacity:0;pointer-events:none;transition:opacity .65s ease}.prologue-black.show{opacity:1}
-.guide-toolbar{position:absolute;z-index:7;right:8px;top:40px;display:flex;gap:5px}.guide-toolbar button{position:relative;border:1px solid #d3dbd2;border-radius:7px;background:#f8faf6e8;color:#496555;padding:4px 7px;font-size:17px;line-height:1}.guide-toolbar span{position:absolute;right:-4px;top:-6px;background:#607b64;color:white;border-radius:9px;font:10px system-ui;padding:1px 4px}.guide-tip{position:absolute;z-index:9;left:10px;right:10px;top:93px;background:#f9f7eb;color:#34473a;border:1px solid #b8c5ad;border-radius:9px;padding:10px 12px;box-shadow:0 5px 16px #0003;font:13px/1.5 system-ui}.guide-tip[hidden]{display:none}.guide-tip button{margin-top:7px;border:0;background:#607b64;color:white;border-radius:5px;padding:5px 10px}.guide-saved{outline:2px solid #8fa77e;outline-offset:2px}.guide-panel{position:absolute;z-index:10;inset:34px 0 0;background:#f6f7f3;display:none;flex-direction:column;color:#2b4034}.guide-panel.show{display:flex}.guide-panel-head{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #dce2d9}.guide-panel-head button{border:0;background:none;color:#496555}.guide-list{padding:12px;overflow:auto;flex:1}.guide-item{background:#fff;border:1px solid #e1e7df;border-radius:8px;padding:10px;margin-bottom:9px;font-size:12px;line-height:1.5}.guide-item small{display:block;color:#849188;margin-bottom:5px}.guide-item em{display:block;color:#839187;font-style:normal;margin-top:6px}.guide-snapshot{max-height:190px;overflow:hidden;background:#f5f5f2;border:1px solid #ddd;padding:8px;margin-top:6px}.guide-snapshot .chat-row{margin:3px 0;animation:none}.guide-snapshot .chat-avatar{width:22px;height:22px;font-size:10px}.guide-snapshot .chat-content{max-width:88%}.guide-snapshot .chat-bubble{font-size:10px;padding:5px}.guide-snapshot .chat-name{font-size:9px}
-.guide-photo-help{position:absolute;left:12px;bottom:12px;background:#f7f8f3ed;color:#32483b;border-radius:7px;padding:9px 11px;font:13px system-ui}.guide-photo-help button{margin-left:10px;padding:6px 10px}.guide-photo-record{display:block;width:100%;max-height:160px;object-fit:contain;margin-top:7px}#group-unread[hidden]{display:none!important}
-</style><section class="prologue" id="prologue" aria-label="倒叙序幕"><div class="prologue-caption" id="prologue-caption">9 月 18 日，17:20。<br>雨停了。她交完表了。</div><button class="prologue-paper-spot" id="prologue-paper" type="button" aria-label="查看桌上的纸"></button><div class="prologue-form-screen" id="prologue-form-screen"><div class="prologue-form-image"><img src="application-form.png" alt="江梨已签名的申请表"><div class="prologue-form-print"><h2>退宿申请表</h2><div class="prologue-form-row"><span>姓名：江梨</span><span>申请日期：9 月 18 日</span></div><div class="prologue-form-row"><span>申请事项：退宿</span></div><p>本人申请办理退宿手续。</p><p class="prologue-form-sign">申请人签名：</p></div></div><div class="prologue-hint">点击任意位置继续　›</div></div><div class="prologue-dim" id="prologue-dim"></div><img class="prologue-person" id="prologue-person" src="沈以.png" alt="沈以"><div class="prologue-dialogue" id="prologue-dialogue"><div class="intro-speaker" id="prologue-speaker">沈以（内心）</div><div class="intro-text" id="prologue-text"></div><div class="tap-tip">点击任意处继续　›</div></div><div class="prologue-phone" id="prologue-phone"><div class="phone-status"><span>17:20</span><span>●●●　Wi‑Fi　▰</span></div><div class="prologue-lock" id="prologue-lock"><div class="lock-time">17:20</div><div class="lock-date">9 月 18 日 · 雨后</div><div class="lock-notice" id="prologue-lock-notice"><small>微信　刚刚</small><strong>一条新消息</strong><p>日常速通群（5）</p></div></div><div class="prologue-chat-screen" id="prologue-chat-screen"><div class="chat-head"><span></span><span>日常速通群（5）</span><span class="head-menu">···</span></div><div class="chat-log" id="prologue-chat-log"></div><div class="phone-input prologue-input"><span>发送消息…</span></div></div><div class="prologue-profile" id="prologue-profile"><div class="prologue-profile-nav"><button type="button" id="prologue-profile-back" class="prologue-back" aria-label="返回群聊">‹</button><span>朋友圈</span><span>···</span></div><div class="prologue-moments"><div class="prologue-moments-cover"><span class="prologue-cover-label">朋友圈</span><div class="prologue-cover-identity"><div class="prologue-cover-name"><b>江梨</b><small>别麻烦别人。</small></div><div class="prologue-profile-avatar">梨</div></div></div><div class="prologue-moment"><div class="prologue-profile-avatar">梨</div><div class="prologue-moment-body"><b>江梨</b><div class="prologue-screenshot" id="prologue-screenshot" role="button" tabindex="0" aria-label="查看朋友圈里的聊天截图"><div class="prologue-shot-header">聊天记录</div><div class="prologue-shot-message"><span class="prologue-shot-crop"></span><span>她是不是有点太敏感了 🙂</span></div></div><small>今天 17:08</small></div></div></div></div><div class="prologue-image-view" id="prologue-image-view" hidden><div class="prologue-screenshot prologue-screenshot-large"><div class="prologue-shot-header">聊天记录</div><div class="prologue-shot-message"><span class="prologue-shot-crop"></span><span>她是不是有点太敏感了 🙂</span></div></div><small>点击任意位置返回朋友圈</small></div><div class="prologue-toast" id="prologue-toast"><span class="toast-mark">微</span><span class="toast-copy"><b>江梨</b><small>你也觉得是我太敏…</small></span><span class="toast-app">昨天</span></div></div><div class="prologue-black" id="prologue-black"></div></section><section class="splash" id="splash" aria-label="游戏开屏"><div class="splash-content"><small>日常速通群 · 互动故事</small><h1>接梗</h1><p>展示结束以后，故事才刚开始。</p><p class="splash-hint">你刚转进这个专业，被拉进一个热热闹闹的班级群。有人说，上学期有个女生，被这群人的玩笑开到转了宿舍。<br>有的人是串着玩，有的人，是故意串。<br>笑归笑——看清楚每一个人。</p><button id="start" type="button">开始探索</button><button id="chapter-open" type="button" class="secondary">结局收集</button></div></section><section class="intro" id="intro" aria-label="开场剧情"><img class="intro-person manager" src="宿管.png" alt=""><img class="intro-person student" src="沈以.png" alt=""><div class="intro-phone" id="intro-phone"><div class="phone-status"><span id="phone-status-time">19:02</span><span>●●●　Wi‑Fi　▰</span></div><div class="phone-lock" id="phone-lock"><div class="lock-time">19:02</div><div class="lock-date">星期五 · 9月6日</div><div class="lock-notice"><small>微信　19:02</small><strong>你已被拉入新群聊</strong><p>宿舍长邀请你加入「日常速通群」</p></div></div><div class="guide-toolbar"><button type="button" id="guide-camera" aria-label="截取当前手机画面" title="截图">▣</button><button type="button" id="guide-records" aria-label="查看保存记录" title="保存记录">▤<span id="guide-count" hidden>0</span></button></div><div class="phone-chat" id="phone-chat" hidden><div class="chat-head" id="chat-head"><button class="chat-back" id="chat-back" aria-label="返回联系人"><span>‹</span><b class="unread-badge" id="back-unread" hidden>①</b></button><span id="chat-title">日常速通群（6）</span><span class="head-menu">···</span></div><div class="contacts-list" id="contacts-list" hidden><div class="contacts-label">我的联系人</div><button class="contact-row" id="contact-group"><span class="contact-avatar" style="background:#6e9c78">群</span><span class="contact-info"><b>日常速通群（6）</b><small>查看群聊记录</small></span><span class="contact-unread" id="group-unread" hidden></span></button><button class="contact-row" id="contact-jiangli" hidden><span class="contact-avatar">梨</span><span class="contact-info"><b>江梨</b><small>哈哈潜水分是潜不久的，这个群没人憋得住</small></span><span class="contact-unread" id="contact-unread">1</span></button></div><div class="chat-log" id="chat-log"></div><div class="action-card" id="action-card"><div class="action-head"><span>限时行动</span><span class="action-clock" id="action-clock">10</span></div><div class="action-options"><button type="button" data-choice="photo">发张照片</button><button type="button" data-choice="dive">“刚转来的，先潜水分”</button><button type="button" data-choice="silent">已读不回</button></div></div><div class="quick-reply action-options" id="quick-reply" hidden><button type="button" id="reply-thanks">谢谢</button></div><div class="phone-input" id="phone-input"><span>发送消息…</span></div><div class="wechat-toast" id="wechat-toast" hidden><span class="toast-mark">微</span><span class="toast-copy"><b>江梨</b><small>哈哈潜水分是潜不久的，这个群没人憋得住</small></span><span class="toast-app">微信</span></div></div></div><div class="intro-dialogue" id="intro-dialogue"><div class="intro-speaker" id="intro-speaker">宿管</div><div class="intro-text" id="intro-text"></div><div class="tap-tip">点击任意处继续　›</div></div><div class="intro-thought" id="intro-thought">沈以（内心）<p>……怎么感觉……似曾相识呢。</p><small>点击任意处继续　›</small></div><div class="phone-continue" id="phone-continue">点击手机外继续下一场景</div></section><main class="scene"><div class="heading"><small>接梗 / 交互样板</small><h1>展示结束以后</h1><p>教学楼 · 302 教室</p></div><button class="window" id="door" aria-label="从右侧门离开，打开地图"><span>门 · 地图</span></button><div class="board">小组展示 · 第三部分</div><div class="desk a"></div><div class="desk b"></div><button class="hotspot" id="ev9">课桌柜筒</button><button class="hotspot" id="ev10">讲台电脑</button><button class="hotspot" id="ev11">后排垃圾桶</button><button class="hotspot" id="ev13">留在桌面的手机</button><button class="cafeteria-spot" id="ev1">江梨的餐盘</button><button class="cafeteria-spot" id="ev2">扣在桌上的手机</button><button class="dorm-spot" id="ev4">公告栏</button><button class="dorm-spot" id="ev5">长椅上的笔记本</button><button class="dorm-spot" id="ev15">门口的外卖袋</button><button class="dorm-spot" id="ev17">某扇门下</button><button class="library-spot" id="ev18">桌角的转宿舍申请表</button><button class="library-spot" id="ev19">笔记本夹层</button><button class="library-spot" id="ev20">借阅单</button><div class="bottom">点击物件检查。右下角打开手机。<br>当前为本地交互样板，消息不会发送给其他玩家。</div></main><section class="map" id="map"><small>日常速通群 / 场景地图</small><h2>你要去哪里？</h2><div class="places"><button data-place="教室">教学楼 · 302 教室<small>展示刚结束，桌上还留着纸。</small></button><button data-place="食堂">食堂<small>晚饭时间，聊天记录之外的现场。</small></button><button data-place="宿舍走廊">宿舍走廊<small>楼道公告栏和门口的杂物。</small></button><button data-place="图书馆">图书馆<small>她最后一次坐的角落。</small></button></div></section><button class="launcher" id="launch" aria-label="打开手机">▯<span id="badge">2</span></button><section class="phone" id="phone" aria-label="随身手机"><div class="bar" id="handle"><span>拖动这里移动手机</span><div><button id="expand" aria-label="放大手机">□</button><button id="close" aria-label="收起手机">−</button></div></div><h2>日常速通群 · 模拟聊天</h2><div class="messages" id="messages"></div><form class="compose" id="compose"><input id="draft" aria-label="输入消息" placeholder="输入消息……" maxlength="500"><button>发送</button></form></section><dialog id="detail"><small>物件检查</small><h2 id="title"></h2><p id="description"></p><menu><button id="share">拍照并发到模拟群聊</button><button id="hand-shot" hidden>把时间线截图递给江梨</button><button id="dismiss">放回原处</button></menu></dialog><script>
-const $=id=>document.getElementById(id),phone=$('phone');
-// 未读徽标统一管理：后台到达的消息按会话累计，打开会话即清零。
-const unreadBadges={group:'group-unread',dm:'contact-unread',song:'song-unread',wudi:'wudi-unread',guyan:'guyan-unread'};
-const unreadCounts={group:0,dm:0,song:0,wudi:0,guyan:0,li:0};
-function bumpUnread(thread){if(!(thread in unreadBadges))return;unreadCounts[thread]=(unreadCounts[thread]||0)+1;const el=$(unreadBadges[thread]);if(el){el.textContent=unreadCounts[thread]>9?'9+':unreadCounts[thread];el.hidden=false;el.style.display='grid'}}
-function clearUnread(thread){unreadCounts[thread]=0;const key=unreadBadges[thread];const el=key&&$(key);if(el){el.hidden=true;el.style.display='none'}}// 证据卡定义：卡面文案以《新/证据总表.md》为准。t=标题 d=卡面 tag=指向（guyan/wudi/none）。
-// e12（半句口供·卧底限定）按演示版口径暂不入板，见交接说明。
-const evidence={
-e1:{t:'药店小票',d:'校医院/药店 17:42 · 胃药×2、止痛药×1。\n止痛药。她连吃药都挑最便宜的买法。',tag:'none'},
-e2:{t:'吴迪手机锁屏',d:'横幅【顾晏】：“一会儿吃饭别提评优的事”。\n“评优”——为什么不能提？（本幕无指向，答案在后面。）',tag:'none'},
-e3:{t:'顾晏三层定性',d:'“她每顿都这样。我给她带过饭，她不要。”\n表面是关心，结构是定性：她“拒绝帮助”。措辞全部正确，全部无害。',tag:'guyan'},
-e4:{t:'评优名单 + 复核通知',d:'去年名单上，江梨排在顾晏前面一位。\n泛黄的匿名复核通知，无名无署名，只有日期。\n（考古关键词【复核】【评优】已解锁，五幕激活。）',tag:'guyan'},
-e5:{t:'便签“老规矩”',d:'顾晏字迹：“分工你来定，老规矩🙂”\n照顾，还是安排？——无名，双读。操作证据（弱）。',tag:'guyan'},
-e6:{t:'江梨证词卡',d:'受害者亲笔的证词：坏人宋璐，好人顾晏。\n她的地图是真的——她只是看不见小群。',tag:'none'},
-e7:{t:'顾晏递话私聊',d:'“就梨……那个人，你多观察就知道啦🙂”\n我认识她第 2 天，他已经开始告诉我“她是什么人”。\n传播证据·递话。',tag:'guyan'},
-e8:{t:'补课笔记 03:12',d:'“转专业补课笔记 · 顾晏整理 · 03:12”\n终局甩证据时，会想起这份人情债。',tag:'none'},
-e9:{t:'柜筒草稿 ×3',d:'页脚打印时间 02:47。第 1 张＝原始分工表打印件，红笔“黎朝”→“江梨”，字迹＝二幕便签同一只手；第 2、3 张＝数据推演批注。\n表是拍照打印的。拍给她的人，不想卷进去。',tag:'guyan'},
-e10:{t:'U盘记录',d:'10:20 接入 · 卷标【情绪价值】 · 《第三部分_江梨.ppt》备注页 6–12 设为隐藏。',tag:'guyan'},
-e11:{t:'冰美式杯套',d:'半杯冰美式，杯套写着宋璐的名字，取餐单时间 10:05。\n仅在场线索，不作连线。',tag:'none'},
-e13:{t:'宋璐手机草稿',d:'备忘录横幅“梨你还好吗”——草稿 · 已编辑 27 次，发送 0 次。',tag:'none',alert:2},
-e14:{t:'顾晏话术词典',d:'“她这个人就是想太多。松弛点，对她好🙂”\n认真＝急；敏感＝想太多；生病＝松弛点就好。他的词典里，她的一切症状都有名字。',tag:'guyan'},
-e15:{t:'外卖袋急送单',d:'药店急送 23:10：高浓度止痛药＋退烧贴，与一幕 17:42 小票同一家店。备注：“放门口就行，别按门铃，她睡了。”\n她在变重，不是变好。',tag:'guyan'},
-e16:{t:'速通plus泄露截图',d:'宋璐朋友圈的班群照片角落，一条未读条【速通plus】顾晏：“她估计又是抗压能力不行……”\n传播证据（泄露）。',tag:'guyan'},
-e17:{t:'门缝的灯',d:'凌晨 0:40。凌晨一点，她还醒着。',tag:'none'},
-e18:{t:'转宿舍申请表',d:'涂改三次，最后只剩“作息差异较大，申请调换。”侧光下有铅笔凹痕：“……对我的方式”“我不想再接了”。\n她试过三次说真话。第三行，她只敢写作息。',tag:'none',hand:true},
-e19:{t:'日期便签',d:'三次被起哄的日期，间隔 47 天、52 天——与顾晏私下传话的时间完全重合。\n像疗程。定期复查。',tag:'guyan'},
-e20:{t:'借阅单',d:'《实验数据处理》，借于周二晚——病倒前最后一个在校的晚上。\n那块“新手友好型”，她自学到最后一天。',tag:'none'}
-};let selected='',drag=null;
-function message(name,text){let row=document.createElement('div');row.className='msg'+(name==='沈以'?' self':'');let n=document.createElement('small'),p=document.createElement('p');n.textContent=name;p.textContent=text;row.append(n,p);$('messages').append(row);$('messages').scrollTop=$('messages').scrollHeight}function openPhone(){phone.classList.add('open');$('badge').hidden=true;$('launch').hidden=true}function closePhone(){phone.classList.remove('open');$('launch').hidden=false}const introBeats=[['宿管','沈以，欢迎来到我们专业。我刚刚把你的微信推给你们宿舍长了，她等会儿拉你进你们宿舍群。','manager'],['沈以','谢谢宿管老师。','student']];let introIndex=0,introMode='dialogue',chatTimers=[];const chatBeats=[
-['吴迪','新人进来了！！沈以，快爆照！','迪','吴迪','19:02','#6e9c78'],
-['沈以','刚转专业过来，大家多关照。','以','沈以',null,'#7691ad'],
-['顾晏','欢迎欢迎，这群人都挺好说话的。','晏','顾晏',null,'#b08b6e'],
-['宋璐','对的对的 😊','璐','宋璐',null,'#c28e9c'],
-['黎朝','……','黎','黎朝',null,'#75878c'],
-['江梨','哈哈欢迎！','梨','江梨','19:15','#9c8aaf'],
-['吴迪','就回一句“多关照”？不行，重来！','迪','吴迪',null,'#6e9c78'],
-['吴迪','快爆照！不爆就发语音清唱哈哈哈哈','迪','吴迪',null,'#6e9c78'],
-['吴迪','xswl 我先说好，我墙裂要求','迪','吴迪',null,'#6e9c78'],
-['宋璐','真的假的？！刚来就这样呀','璐','宋璐',null,'#c28e9c'],
-['宋璐','对的对的，发一张嘛 😊','璐','宋璐',null,'#c28e9c'],
-['顾晏','吴迪，别吓新人。','晏','顾晏',null,'#b08b6e'],
-['顾晏','沈以随意就好，不习惯发照，发个表情代替也可以 🙂','晏','顾晏',null,'#b08b6e'],
-['黎朝','。','黎','黎朝',null,'#75878c']
-];let actionTimer=null,actionRemaining=10;function renderIntroBeat(){const [speaker,text,who]=introBeats[introIndex];$('intro-speaker').textContent=speaker;$('intro-text').textContent=text;document.querySelector('.intro-person.manager').style.opacity=who==='manager'?'1':'0';document.querySelector('.intro-person.student').style.opacity=who==='student'?'1':'0'}function addChatBeat(item){const [name,text,initial,shownName,time,color]=item;const log=$('chat-log');if(time){const stamp=document.createElement('div');stamp.className='chat-time';stamp.textContent=time;log.append(stamp);$('phone-status-time').textContent=time}else if(name==='江梨'&&introMode==='chat'){$('phone-status-time').textContent='19:15'}const row=document.createElement('div');row.className='chat-row'+(name==='沈以'?' self':'');const avatar=document.createElement('div');avatar.className='chat-avatar';avatar.style.background=color;avatar.textContent=initial;const content=document.createElement('div');content.className='chat-content';if(name!=='沈以'){const n=document.createElement('div');n.className='chat-name';n.textContent=shownName;content.append(n)}const bubble=document.createElement('div');bubble.className='chat-bubble';if(text==='__SHENYI_PHOTO__'){bubble.classList.add('image-bubble');const photo=document.createElement('img');photo.className='chat-photo';photo.src='沈以.png';photo.alt='沈以的照片';bubble.append(photo)}else bubble.textContent=text;content.append(bubble);row.append(avatar,content);log.append(row);log.scrollTop=log.scrollHeight;const preview=document.querySelector(currentThread==='group'?'#contact-group small':'#contact-jiangli small');if(preview)preview.textContent=(currentThread==='group'?name+'：':'')+(text==='__SHENYI_PHOTO__'?'[图片]':text==='__STICKER__'?'[表情包]':text)}function showActionCard(){introMode='choice';$('action-card').classList.add('show');$('phone-input').hidden=true;actionRemaining=10;$('action-clock').textContent='10 秒';actionTimer=window.setInterval(()=>{actionRemaining--;if(actionRemaining<=0){clearInterval(actionTimer);chooseAction('silent')}else{$('action-clock').textContent=actionRemaining+' 秒'}},1000)}let introReady=false,currentThread='group',groupHistory='',dmHistory='',thanksSent=false,jiangLiReceived=false;function showEndHint(){introReady=true;$('action-card').classList.remove('show');$('phone-continue').classList.add('show')}function appendBranchBeat(name,text,initial,color){addChatBeat([name,text,initial,name,null,color])}const welcomeBranches={
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<link rel="stylesheet" href="investigation-tools.css">
+<link rel="stylesheet" href="game.css"><title>接梗 · 单人版 v1.4</title>
+<section class="prologue" id="prologue" aria-label="倒叙序幕"><div class="prologue-caption" id="prologue-caption">9 月 18 日，17:20。<br>雨停了。她交完表了。<br><small>点亮光，查看桌上的纸</small></div><button class="prologue-paper-spot" id="prologue-paper" type="button" aria-label="查看桌上的纸"></button><div class="prologue-form-screen" id="prologue-form-screen"><div class="prologue-form-image"><img src="application-form.png" alt="江梨已签名的申请表"><div class="prologue-form-print"><h2>退宿申请表</h2><div class="prologue-form-row"><span>姓名：江梨</span><span>申请日期：9 月 18 日</span></div>
+<div class="prologue-form-row"><span>申请事项：退宿</span></div><p>本人申请办理退宿手续。</p><p class="prologue-form-sign">申请人签名：</p></div></div>
+<div class="prologue-hint">点击任意位置继续　›</div></div>
+<div class="prologue-dim" id="prologue-dim"></div><img class="prologue-person" id="prologue-person" src="沈以.png" alt="沈以"><div class="prologue-dialogue" id="prologue-dialogue"><div class="intro-speaker" id="prologue-speaker">沈以（内心）</div>
+<div class="intro-text" id="prologue-text"></div>
+<div class="tap-tip">点击任意处继续　›</div></div>
+<div class="prologue-phone" id="prologue-phone"><div class="phone-status"><span>17:20</span><span>●●●　Wi‑Fi　▰</span></div>
+<div class="prologue-lock" id="prologue-lock"><div class="lock-time">17:20</div>
+<div class="lock-date">9 月 18 日 · 雨后</div>
+<div class="lock-notice" id="prologue-lock-notice"><small>微信　刚刚</small><strong>一条新消息</strong><p>日常速通群（5）</p></div></div>
+<div class="prologue-chat-screen" id="prologue-chat-screen"><div class="chat-head"><span></span><span>日常速通群（5）</span><span class="head-menu">···</span></div>
+<div class="chat-log" id="prologue-chat-log"></div>
+<div class="phone-input prologue-input"><span>发送消息…</span></div></div>
+<div class="prologue-profile" id="prologue-profile"><div class="prologue-profile-nav"><button type="button" id="prologue-profile-back" class="prologue-back" aria-label="返回群聊">‹</button><span>朋友圈</span><span>···</span></div>
+<div class="prologue-moments"><div class="prologue-moments-cover"><span class="prologue-cover-label">朋友圈</span><div class="prologue-cover-identity"><div class="prologue-cover-name"><b>江梨</b><small>别麻烦别人。</small></div>
+<div class="prologue-profile-avatar">梨</div></div></div>
+<div class="prologue-moment"><div class="prologue-profile-avatar">梨</div>
+<div class="prologue-moment-body"><b>江梨</b><div class="prologue-screenshot" id="prologue-screenshot" role="button" tabindex="0" aria-label="查看朋友圈里的聊天截图"><div class="prologue-shot-header">聊天记录</div>
+<div class="prologue-shot-message"><span class="prologue-shot-crop"></span><span>她是不是有点太敏感了 🙂</span></div></div><small>今天 17:08</small></div></div></div></div>
+<div class="prologue-image-view" id="prologue-image-view" hidden><div class="prologue-screenshot prologue-screenshot-large"><div class="prologue-shot-header">聊天记录</div>
+<div class="prologue-shot-message"><span class="prologue-shot-crop"></span><span>她是不是有点太敏感了 🙂</span></div></div><small>点击任意位置返回朋友圈</small></div>
+<div class="prologue-toast" id="prologue-toast"><span class="toast-mark">微</span><span class="toast-copy"><b>江梨</b><small>你也觉得是我太敏…</small></span><span class="toast-app">昨天</span></div></div>
+<div class="prologue-black" id="prologue-black"></div></section>
+<section class="splash" id="splash" aria-label="游戏开屏"><div class="splash-content"><small>日常速通群 · 互动故事</small><h1>接梗</h1><p>展示结束以后，故事才刚开始。</p><p class="splash-hint">你刚转进这个专业，被拉进一个热热闹闹的班级群。有人说，上学期有个女生，被这群人的玩笑开到转了宿舍。<br>有的人是串着玩，有的人，是故意串。<br>笑归笑——看清楚每一个人。</p><div class="splash-actions"><button id="start" type="button">开始探索</button><button id="chapter-open" type="button" class="secondary">结局收集</button></div></div></section>
+<section class="intro" id="intro" aria-label="开场剧情"><img class="intro-person manager" src="宿管.png" alt=""><img class="intro-person student" src="沈以.png" alt=""><div class="intro-phone" id="intro-phone"><div class="phone-status"><span id="phone-status-time">19:02</span><span>●●●　Wi‑Fi　▰</span></div>
+<div class="phone-lock" id="phone-lock"><div class="lock-time">19:02</div>
+<div class="lock-date">星期五 · 9月6日</div>
+<div class="lock-notice"><small>微信　19:02</small><strong>你已被拉入新群聊</strong><p>宿舍长邀请你加入「日常速通群」</p></div></div>
+<div class="guide-toolbar"><button type="button" id="guide-camera" aria-label="截图"><i aria-hidden="true"></i></button><button type="button" id="guide-records" aria-label="保存记录"><i aria-hidden="true"></i><span id="guide-count" hidden>0</span></button></div>
+<div class="phone-chat" id="phone-chat" hidden><div class="chat-head" id="chat-head"><button class="chat-back" id="chat-back" aria-label="返回联系人"><span>‹</span><b class="unread-badge" id="back-unread" hidden>①</b></button><span id="chat-title">日常速通群（6）</span><span class="head-menu">···</span></div>
+<div class="contacts-list" id="contacts-list" hidden><div class="contacts-label">我的联系人</div><button class="contact-row" id="contact-group"><span class="contact-avatar" style="background:#6e9c78">群</span><span class="contact-info"><b>日常速通群（6）</b><small>查看群聊记录</small></span><span class="contact-unread" id="group-unread" hidden></span></button><button class="contact-row" id="contact-jiangli" hidden><span class="contact-avatar">梨</span><span class="contact-info"><b>江梨</b><small>哈哈潜水分是潜不久的，这个群没人憋得住</small></span><span class="contact-unread" id="contact-unread">1</span></button></div>
+<div class="chat-log" id="chat-log"></div>
+<div class="action-card" id="action-card"><div class="action-head"><span>限时行动</span><span class="action-clock" id="action-clock">10</span></div>
+<div class="action-options"><button type="button" data-choice="photo">发张照片</button><button type="button" data-choice="dive">“刚转来的，先潜水分”</button><button type="button" data-choice="silent">已读不回</button></div></div>
+<div class="phone-input" id="phone-input"><span>发送消息…</span></div>
+<div class="wechat-toast" id="wechat-toast" hidden><span class="toast-mark">微</span><span class="toast-copy"><b>江梨</b><small>哈哈潜水分是潜不久的，这个群没人憋得住</small></span><span class="toast-app">微信</span></div></div></div>
+<div class="intro-dialogue" id="intro-dialogue"><div class="intro-speaker" id="intro-speaker">宿管</div>
+<div class="intro-text" id="intro-text"></div>
+<div class="tap-tip">点击任意处继续　›</div></div>
+<div class="intro-thought" id="intro-thought">沈以（内心）<p>……怎么感觉……似曾相识呢。</p><small>点这里继续　›</small></div>
+<div class="phone-continue" id="phone-continue">点击手机外继续下一场景</div></section>
+<main class="scene">
+  <div class="heading"><small>9 月 18 日</small><h1></h1></div>
+</main>
+<section class="map" id="map"><small id="map-progress"></small><h2 id="map-goal"></h2><div class="places">
+<button data-place="教室">教学楼 · 302 教室<small></small></button>
+<button data-place="食堂">食堂<small></small></button>
+<button data-place="宿舍走廊">宿舍走廊<small></small></button>
+<button data-place="打印店">打印店<small></small></button>
+<button data-place="教务处">教务处<small></small></button>
+<button data-place="图书馆">图书馆<small></small></button></div></section><button class="launcher" id="launch" aria-label="打开手机" hidden>手机</button>
+<script>
+const $=id=>document.getElementById(id);
+const introBeats=[['宿管','沈以，欢迎来到我们专业。我刚刚把你的微信推给你们宿舍长了，她等会儿拉你进你们宿舍群。','manager'],['沈以','谢谢宿管老师。','student']];
+let introIndex=0;
+const chatBeats=[
+['吴迪','新人进来了！！沈以，快爆照！','19:02'],
+['沈以','刚转专业过来，大家多关照。'],
+['顾晏','欢迎欢迎，这群人都挺好说话的。'],
+['宋璐','对的对的 😊'],
+['黎朝','……'],
+['江梨','哈哈欢迎！','19:15'],
+['吴迪','就回一句“多关照”？不行，重来！'],
+['吴迪','快爆照！不爆就发语音清唱哈哈哈哈'],
+['吴迪','@stickers/005.gif'],
+['吴迪','@stickers/018.png'],
+['吴迪','@stickers/267.webp'],
+['吴迪','xswl 我先说好，我墙裂要求'],
+['宋璐','真的假的？！刚来就这样呀'],
+['宋璐','对的对的，发一张嘛 😊'],
+['顾晏','吴迪，别吓新人。'],
+['顾晏','沈以随意就好，不习惯发照，发个表情代替也可以 🙂'],
+['黎朝','。']
+];
+const welcomeBranches={
  photo:{label:'玩得起',group:[['沈以','__SHENYI_PHOTO__'],['吴迪','可以啊新兄弟！xswl 这滤镜给我也整一个'],['顾晏','欢迎 🙂'],['吴迪','玩得起玩得起，以后就是自己人了']],dm:['你照片拍得挺好的。','别当真，他们就爱起哄。']},
  dive:{label:'潜水怪',group:[['沈以','刚转来的，先潜水分'],['吴迪','潜水分是吧，孤狼啊哈哈哈'],['吴迪','潜水怪潜水怪'],['顾晏','慢热挺好']],dm:['潜水挺好的，我有时候也想潜水。','别当真，他们就爱起哄。']},
  silent:{label:'高冷',group:[['吴迪','新人高冷啊'],['顾晏','别催，人家刚来'],['吴迪','高冷哥高冷哥'],['黎朝','乐']],dm:['别怕，吴迪就那样。','你不说话也没关系。']}
 };
-let welcomeLabel='',welcomePending=null;
-function welcomeDelay(fn,ms){chatTimers.push(setTimeout(fn,ms))}
-function welcomeLine(name,value){appendBranchBeat(name,value,...foodSpeakers[name])}
-function chooseAction(choice){
- if(introMode!=='choice')return;
- clearInterval(actionTimer);
- introMode='branch';
+let welcomeLabel='';
+async function beginIntroChat(){
+ lockPhone(false);
+ $('intro-thought').classList.remove('show');
+ canBack=false;
+ openThread(group);
+ const [[name,line,time],...rows]=chatBeats;
+ stamp(group,time);
+ say(group,name,line);
+ await new Promise(resolve=>window.beginNewPlayerGuide(resolve));
+ await messageWait(700);
+ await play(group,rows,text=>Math.max(900,Math.min(1900,Array.from(text).length*52)));
+ canBack=true;
+ back.style.visibility='visible';
+ const choice=await choose(group,$('action-card'),'choice','silent');
  const branch=welcomeBranches[choice];
  welcomeLabel=branch.label;
  if(choice!=='silent')foodStats.接梗值++;
  if(choice==='dive')foodStats.信任值++;
  if(choice==='photo')foodStats.共谋++;
- $('action-card').classList.remove('show');
- $('phone-input').hidden=false;
- branch.group.forEach(([name,value],i)=>welcomeDelay(()=>welcomeLine(name,value),i*950));
- welcomeDelay(()=>{
-   saveThread();
-   welcomePending=branch.dm;
-   jiangLiReceived=true;
-   $('phone-status-time').textContent='19:16';
-   $('contact-jiangli').hidden=false;
-   document.querySelector('#contact-jiangli small').textContent=branch.dm[0];
-   bumpUnread('dm');
-   $('back-unread').hidden=false;
-   const toast=$('wechat-toast');
-   toast.querySelector('b').textContent='江梨';
-   toast.querySelector('small').textContent=branch.dm[0];
-   toast.hidden=false;
-   introMode='unread';
-   welcomeDelay(()=>toast.hidden=true,3500);
- },branch.group.length*950+400);
-}
-function welcomeTyping(done){
- $('chat-title').textContent='江梨 正在输入（8秒）';
- welcomeDelay(()=>{$('chat-title').textContent='江梨';done()},1200);
-}
-function welcomePrivate(){
- const [first,second]=welcomePending;
- welcomePending=null;
- introMode='branch';
- $('quick-reply').hidden=true;
- $('phone-input').hidden=false;
- $('chat-back').style.visibility='hidden';
- welcomeLine('江梨',first);
- welcomeDelay(()=>welcomeLine('江梨',second),1200);
- welcomeDelay(()=>welcomeTyping(()=>{
-   welcomeLine('江梨','我帮你挡一下。');
-   saveThread();
-   const replies=['谢谢。','你刚才是不是打了很久的字？','不回'];
-   const card=$('action-card'),options=card.querySelector('.action-options');
-   const original=[...options.children];
-   function answer(index){
-     if(introMode!=='choice')return;
-     introMode='branch';
-     clearInterval(actionTimer);
-     card.classList.remove('show');
-     options.replaceChildren(...original);
-     $('phone-input').hidden=false;
-     if(index===2)return finishWelcome();
-     foodStats.信任值++;
-     welcomeLine('沈以',replies[index]);
-     if(index===0)return welcomeDelay(()=>{
-       welcomeLine('江梨','早点睡。明天食堂见。');
-       finishWelcome();
-     },1100);
+ await play(group,branch.group,()=>950);
+ await notify('dm',branch.dm[0],'19:16');
+ await play('dm',branch.dm.map(line=>['江梨',line]),()=>1200);
+ if(choice!=='photo'){
+   await messageWait(1200);
+   await play('dm',[['江梨','我帮你挡一下。']],()=>700);
+   say(group,'江梨','哈哈别怕，吴迪他就那样。大家别催啦，欢迎新人呀！');
+ }
+ const options=$('action-card').querySelector('.action-options');
+ const replies={thanks:'谢谢。',ask:'你刚才是不是打了很久的字？',silent:'不回'};
+ options.replaceChildren(...Object.entries(replies).map(([key,label])=>{
+   const item=button(label);
+   item.dataset.choice=key;
+   return item;
+ }));
+ const answer=await choose('dm',$('action-card'),'choice','silent');
+ if(answer!=='silent'){
+   foodStats.信任值++;
+   say('dm',me,replies[answer]);
+   await messageWait(1100);
+   if(answer==='thanks')say('dm','江梨','早点睡。明天食堂见。');
+   else{
      foodStats.警觉值++;
-     welcomeTyping(()=>{
-       welcomeLine('江梨','哈哈没有啊');
-       welcomeDelay(()=>{welcomeLine('江梨','在找表情包');finishWelcome()},1200);
-     });
+     await play('dm',[['江梨','哈哈没有啊'],['江梨','在找表情包']],()=>1200);
    }
-   options.replaceChildren(...replies.map((value,i)=>{
-     const button=document.createElement('button');
-     button.textContent=value;
-     button.onclick=()=>answer(i);
-     return button;
-   }));
-   introMode='choice';
-   $('phone-input').hidden=true;
-   card.classList.add('show');
-   $('chat-log').scrollTop=$('chat-log').scrollHeight;
-   actionRemaining=10;
-   $('action-clock').textContent='10 秒';
-   actionTimer=setInterval(()=>{
-     if(--actionRemaining<=0)answer(2);
-     else $('action-clock').textContent=actionRemaining+' 秒';
-   },1000);
- }),2400);
-}
-function finishWelcome(){
- thanksSent=true;
- introMode='dm';
- $('chat-back').style.visibility='visible';
- for(const avatar of $('chat-log').querySelectorAll('.chat-row:not(.self) .chat-avatar')){
+ }
+ for(const row of threads.dm.rows){
+   const avatar=row.querySelector('.chat-avatar');
+   if(!avatar||row.classList.contains('self'))continue;
    avatar.style.cursor='pointer';
    avatar.dataset.welcomeProfile='true';
    avatar.setAttribute('aria-label','查看江梨资料');
  }
- saveThread();
- showEndHint();
+ nextScene(startFoodScene,'点击手机外，继续下一段');
+}
+function startChatSequence(){
+ $('intro-dialogue').style.display='none';
+ for(const person of intro.querySelectorAll('.intro-person'))person.style.opacity='0';
+ $('intro-phone').classList.add('show');
+ lockPhone(true);
+ $('intro-thought').classList.remove('show');
+ const notice=lock.querySelector('.lock-notice');
+ const openInvitation=event=>{
+   event.stopPropagation();
+   advance?.();
+ };
+ notice.addEventListener('click',openInvitation);
+ continueWith(()=>{
+   $('intro-thought').classList.add('show');
+   continueWith(()=>{
+     notice.removeEventListener('click',openInvitation);
+     beginIntroChat();
+   });
+ });
+}
+function renderIntroBeat(){
+ const [speaker,line,who]=introBeats[introIndex];
+ $('intro-speaker').textContent=speaker;
+ $('intro-text').textContent=line;
+ for(const person of intro.querySelectorAll('.intro-person'))person.style.opacity=person.classList.contains(who)?'1':'0';
+ continueWith(()=>{
+   if(++introIndex<introBeats.length)renderIntroBeat();
+   else startChatSequence();
+ });
 }
 $('chat-log').addEventListener('click',e=>{
  if(!e.target.closest('[data-welcome-profile]')||$('welcome-profile'))return;
@@ -256,14 +191,20 @@ $('chat-log').addEventListener('click',e=>{
  $('intro-phone').append(profile);
  back.focus();
 });
-function saveThread(){if(currentThread==='group')groupHistory=$('chat-log').innerHTML;else dmHistory=$('chat-log').innerHTML}function showContacts(){if(currentThread==='group')clearUnread('group');$('contact-jiangli').hidden=!jiangLiReceived;$('chat-back').style.visibility='hidden';saveThread();if(window.hideTyping)hideTyping();introMode='contacts';$('quick-reply').hidden=true;$('phone-input').hidden=true;$('chat-log').hidden=true;$('contacts-list').hidden=false;$('action-card').classList.remove('show');$('chat-title').textContent='联系人';$('back-unread').hidden=true;$('wechat-toast').hidden=true}function openThread(thread){if(introMode!=='contacts'||(thread==='dm'&&!jiangLiReceived))return;$('chat-back').style.visibility='visible';currentThread=thread;introMode=thread==='group'?'review':'dm';$('contacts-list').hidden=true;$('chat-log').hidden=false;$('phone-input').hidden=true;$('chat-title').textContent=thread==='group'?'日常速通群（6）':'江梨';$('chat-log').innerHTML=thread==='group'?groupHistory:dmHistory;clearUnread(thread==='group'?'group':'dm');if(thread==='dm'&&welcomePending){welcomePrivate();return}$('quick-reply').hidden=thread!=='dm'||thanksSent;$('phone-input').hidden=thread==='dm'&&!thanksSent;$('chat-log').scrollTop=$('chat-log').scrollHeight}function openJiangLiChat(){openThread('dm')}function sendThanks(){if(introMode!=='dm'||thanksSent)return;thanksSent=true;$('quick-reply').hidden=true;$('phone-input').hidden=false;appendBranchBeat('沈以',$('reply-thanks').textContent,'以','#7691ad');saveThread();showEndHint()}
-function startChatSequence(){introMode='lockwait';$('intro-dialogue').style.display='none';document.querySelector('.intro-person.manager').style.opacity='0';document.querySelector('.intro-person.student').style.opacity='0';$('intro-phone').classList.add('show');$('phone-lock').hidden=false;$('phone-chat').hidden=true;$('action-card').classList.remove('show');$('phone-input').hidden=false;$('chat-log').replaceChildren();$('intro-thought').classList.remove('show')}function beginIntroChat(){introMode='chat';$('intro-thought').classList.remove('show');$('phone-lock').hidden=true;$('phone-chat').hidden=false;let i=0;const popNext=()=>{if(introMode!=='chat')return;if(i<chatBeats.length){const beat=chatBeats[i++];addChatBeat(beat);if(i===1&&window.beginNewPlayerGuide){window.beginNewPlayerGuide(()=>chatTimers.push(window.setTimeout(popNext,700)));return}const readableDelay=Math.max(900,Math.min(1900,Array.from(beat[1]).length*52));chatTimers.push(window.setTimeout(popNext,i===5?1000:readableDelay))}else showActionCard()};chatTimers.push(window.setTimeout(popNext,240))}document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>chooseAction(b.dataset.choice));$('chat-back').onclick=()=>{if(['unread','dm','review'].includes(introMode)||introReady)showContacts()};$('contact-jiangli').onclick=openJiangLiChat;$('contact-group').onclick=()=>openThread('group');$('reply-thanks').onclick=sendThanks;function advanceIntro(){if(introMode==='dialogue'){introIndex++;if(introIndex<introBeats.length){renderIntroBeat();return}startChatSequence();return}if(introReady){introReady=false;introMode='finished';$('intro').classList.remove('show');$('map').classList.add('show');message('顾晏','梨今天超发挥了哈，平时她那部分比较简单。');message('黎朝','你们还在教室吗？原始分工表应该还在桌上。')}}$('intro').onclick=e=>{if(introMode==='dialogue'||(introReady&&!e.target.closest('#intro-phone')))advanceIntro();else if(introMode==='lockwait'){$('intro-thought').classList.add('show');introMode='thought'}else if(introMode==='thought')beginIntroChat()};document.addEventListener('keydown',e=>{if($('intro').classList.contains('show')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(introMode==='dialogue'||(introReady&&!e.target.closest('#intro-phone')))advanceIntro();else if(introMode==='lockwait'){$('intro-thought').classList.add('show');introMode='thought'}else if(introMode==='thought')beginIntroChat()}});$('door').onclick=()=>$('map').classList.add('show');document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{const place=b.dataset.place;$('map').classList.remove('show');document.querySelector('.heading h1').textContent=place==='教室'?'展示结束以后':place;document.querySelector('.heading p').textContent=place==='教室'?'教学楼 · 302 教室':place==='食堂'?'食堂 · 一楼':place==='宿舍走廊'?'宿舍楼 · 三层走廊':place==='图书馆'?'图书馆 · 三楼角落':place+' · 场景占位';document.querySelector('.scene').classList.toggle('cafeteria',place==='食堂');document.querySelector('.scene').classList.toggle('dorm',place==='宿舍走廊');document.querySelector('.scene').classList.toggle('library',place==='图书馆');document.querySelectorAll('.hotspot,.board,.desk').forEach(x=>x.style.display=place==='教室'?'':'none')});$('launch').onclick=openPhone;$('close').onclick=closePhone;$('expand').onclick=()=>phone.classList.toggle('full');for(const id of Object.keys(evidence)){const el=$(id)||$('ev'+id.slice(1));if(!el)continue;el.onclick=()=>{selected=id;const ev=evidence[id];if(window.greyedEvidence&&window.greyedEvidence(id)){$('title').textContent=ev.t;$('description').textContent='⚠ 文件已过期\n'+(id==='e2'?'截图还在，但源头没了。源消息已被删除。':'机房日志按 30 天滚动覆盖，这条记录的时间窗口已作废。\n但群聊考古不受影响——搜索记录不会撒谎。');$('share').hidden=true;$('hand-shot').hidden=true;$('dismiss').textContent='关闭';$('detail').showModal();return}$('title').textContent=ev.t;$('description').textContent=ev.d;$('share').hidden=false;$('share').textContent='收集这条证据';$('hand-shot').hidden=!(ev.hand&&window.chainReady&&window.chainReady());$('dismiss').textContent='放回原处';$('detail').showModal()}}$('dismiss').onclick=()=>$('detail').close();$('share').onclick=()=>{if(selected&&evidence[selected]){message('沈以','【现场照片】'+evidence[selected].t+'\n'+evidence[selected].d);$('detail').close();openPhone()}};$('compose').onsubmit=e=>{e.preventDefault();let text=$('draft').value.trim();if(text){message('沈以',text);$('draft').value=''}};$('handle').onpointerdown=e=>{if(e.target.closest('button')||phone.classList.contains('full'))return;let r=phone.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};$('handle').setPointerCapture(e.pointerId)};$('handle').onpointermove=e=>{if(!drag)return;phone.style.left=Math.max(0,Math.min(innerWidth-phone.offsetWidth,e.clientX-drag.x))+'px';phone.style.top=Math.max(0,Math.min(innerHeight-phone.offsetHeight,e.clientY-drag.y))+'px';phone.style.right='auto';phone.style.bottom='auto'};$('handle').onpointerup=$('handle').onpointercancel=()=>drag=null;addEventListener('resize',()=>{phone.style.left='';phone.style.top='';phone.style.right='';phone.style.bottom=''});addEventListener('keydown',e=>{if(e.key==='Escape')closePhone()});
-</script><script src="prologue.js"></script><script defer src="new-player-guide.js"></script><script src="notice-interactions.js"></script><style>
-.intro::before{content:'';position:absolute;inset:0;background:url('cafeteria.png') center/cover;opacity:0;transition:opacity 1.6s;pointer-events:none}.intro.at-food::before{opacity:1}.intro-phone{transition:opacity .75s ease,transform .75s ease}.intro-phone.lowered{opacity:0;transform:translate(-50%,65%) scale(.82) rotate(-5deg);pointer-events:none}.meal-photo{display:block;width:min(235px,52vw);height:auto;border-radius:6px;cursor:zoom-in}.meal-photo.sticker-img{width:min(170px,44vw);cursor:default;border-radius:10px}.chat-bubble.sticker{background:none!important;border:0!important;box-shadow:none!important;padding:0}.sticker-emoji{font-size:46px;line-height:1.1;display:block}.food-actions{display:grid;gap:6px;padding:12px;background:#eef0eb;flex:none}.food-actions[hidden]{display:none}.food-actions button,.food-actions input{font:13px system-ui;padding:8px;border:1px solid #d5dcd2;border-radius:8px;background:white;color:#304239}.food-actions .countdown{color:#637866;text-align:right;font:13px system-ui;padding:0 2px}.food-actions button{text-align:left}.food-actions form{display:flex;gap:6px}.food-actions input{min-width:0;flex:1}.food-actions input[aria-invalid=true]{border-color:#b76b5c}.food-actions .food-options{display:grid;grid-template-columns:1fr 1fr;gap:6px}.meal-view{padding:0;width:min(1000px,94vw);background:#222}.meal-view img{display:block;width:100%;max-height:85vh;object-fit:contain}.meal-view button{position:absolute;right:8px;top:8px}.marked-message{border-left:3px solid #a99761!important}
-</style><dialog class="meal-view" id="meal-view"><img id="meal-enlarged" alt="餐盘照片"><button type="button" id="meal-close">关闭</button></dialog><script src="food-scene.js"></script><script src="assignment-scene.js"></script><script src="night-and-showcase.js"></script><script src="aftermath-scene.js"></script><script src="investigation-flow.js"></script><script src="archaeology-flow.js"></script><script src="chapter-select.js"></script><script>
-// 美术占位：图放进目录即自动启用，无需改代码。
-(function(){function probe(src,fn){const im=new Image();im.onload=fn;im.src=src}
-probe('hallway-bulletin.png',()=>{const st=document.createElement('style');st.textContent='.intro.at-dorm .assignment-bg{background-image:url("hallway-bulletin.png")}';document.head.append(st)});
-probe('dorm-corridor-rain.png',()=>{const st=document.createElement('style');st.textContent='.intro.at-aftermath-dorm.rainy{background-image:url("dorm-corridor-rain.png")}';document.head.append(st)});
-probe('library-corner.png',()=>{const st=document.createElement('style');st.textContent='.scene.library{background-image:url("library-corner.png")}';document.head.append(st)})})();
-</script></html>
+</script>
+<div id="story-controls" role="group" aria-label="剧情控制"><button id="speed-chip" type="button" title="切换剧情倍速 · 点击聊天空白处显示下一条 · 倒计时按实际时间计算">▶ 1x</button></div>
+<script src="playback.js"></script>
+<script defer src="new-player-guide.js"></script>
+<script src="notice-interactions.js"></script><dialog class="meal-view" id="meal-view"><div id="meal-viewport"><img id="meal-enlarged" alt="餐盘照片"></div><button type="button" id="meal-close">关闭</button></dialog>
+<script src="chat.js"></script>
+<script src="prologue.js"></script>
+<script src="food-scene.js"></script>
+<script src="assignment-scene.js"></script>
+<script src="night-and-showcase.js"></script>
+<script src="aftermath-scene.js"></script>
+<script src="investigation-flow.js"></script>
+<script src="archaeology-flow.js"></script>
+<script src="scene-investigation.js"></script>
+<script src="evidence-links.js"></script>
+<script src="rewind.js"></script>
+<script src="chapter-select.js"></script></html>

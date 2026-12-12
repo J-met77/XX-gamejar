@@ -1,17 +1,21 @@
 (() => {
   const $ = id => document.getElementById(id);
   let stage = 'scene';
+  const proceed=document.createElement('button');
+  proceed.type='button';
+  proceed.className='prologue-continue';
+  proceed.textContent='继续 ›';
+  proceed.hidden=true;
+  $('prologue-chat-screen').append(proceed);
   const lines = [
-    ['顾晏', '梨最近压力比较大，大家给她一点空间 🙂', '晏', '#b08b6e'],
-    ['吴迪', 'cat', '迪', '#6e9c78'],
-    ['宋璐', '对的对的', '璐', '#c28e9c'],
-    ['黎朝', '。', '黎', '#75878c'],
+    ['顾晏', '梨最近压力比较大，大家给她一点空间 🙂'],
+    ['吴迪', 'cat'],
+    ['宋璐', '对的对的'],
+    ['黎朝', '。'],
     ['system'],
-    ['顾晏', '她对自己要求太高了。其实没有人说她什么。', '晏', '#b08b6e']
+    ['顾晏', '她对自己要求太高了。其实没有人说她什么。']
   ];
-  let timers = [];
   let viewedScreenshot = false;
-  const later = (fn, delay) => timers.push(setTimeout(fn, delay));
   function showDialogue(text, next) {
     stage = next;
     $('prologue-phone').classList.remove('show');
@@ -55,18 +59,13 @@
       notice.append(name, document.createTextNode(' 已退出群聊'));
       log.append(notice);
     } else {
-      const row = document.createElement('div'); row.className = 'chat-row';
-      const avatar = document.createElement('div'); avatar.className = 'chat-avatar';
-      avatar.style.background = line[3]; avatar.textContent = line[2];
-      const content = document.createElement('div'); content.className = 'chat-content';
-      const name = document.createElement('div'); name.className = 'chat-name'; name.textContent = line[0];
-      const bubble = document.createElement('div'); bubble.className = 'chat-bubble';
+      const row=chatRow(line);
       if (line[1] === 'cat') {
         const picture = document.createElement('img'); picture.src = 'cat-meme.svg';
         picture.alt = '猫咪表情图'; picture.className = 'prologue-cat';
-        bubble.append(picture, document.createTextNode('像不像她那天那个表情 xswl'));
-      } else bubble.textContent = line[1];
-      content.append(name, bubble); row.append(avatar, content); log.append(row);
+        row.querySelector('.chat-bubble').replaceChildren(picture,'像不像她那天那个表情 xswl');
+      }
+      log.append(row);
     }
     log.scrollTop = log.scrollHeight;
   }
@@ -80,17 +79,17 @@
     if (stage !== 'form') return;
     stage = 'lock';
     $('prologue-form-screen').classList.add('put-down');
-    later(() => { $('prologue-form-screen').classList.remove('show', 'put-down'); showPhone(); }, 340);
+    playback.delay(() => { $('prologue-form-screen').classList.remove('show', 'put-down'); showPhone(); }, 340);
   };
   $('prologue-lock-notice').onclick = e => {
     e.stopPropagation();
     if (stage !== 'lock') return;
     stage = 'chat'; $('prologue-lock').style.display = 'none';
     $('prologue-chat-screen').classList.add('show');
-    lines.forEach((line, i) => later(() => {
+    lines.forEach((line, i) => playback.message(() => {
       if (stage !== 'chat') return;
       addLine(line);
-      if (i === lines.length - 1) later(() => { if (stage === 'chat') stage = 'chat-ready'; }, 550);
+      if (i === lines.length - 1) playback.message(() => { if (stage === 'chat') { stage = 'chat-ready'; proceed.hidden=false; } }, 550);
     }, 250 + i * 950));
   };
   $('prologue-profile-back').onclick = e => {
@@ -111,21 +110,23 @@
   $('prologue-screenshot').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('prologue-screenshot').click(); } };
   $('prologue').onclick = e => {
     if (stage === 'profile' && viewedScreenshot && !e.target.closest('#prologue-phone')) {
+      proceed.hidden=true;
       $('prologue-phone').classList.add('put-down');
       stage = 'transition';
-      later(() => showDialogue('他认得这个空格。', 'space'), 340);
+      playback.delay(() => showDialogue('他认得这个空格。', 'space'), 340);
     } else if (stage === 'chat-ready' && !e.target.closest('#prologue-profile')) {
+      proceed.hidden=true;
       $('prologue-phone').classList.add('put-down');
       stage = 'transition';
-      later(() => showDialogue('她为什么要走？', 'why'), 340);
+      playback.delay(() => showDialogue('她为什么要走？', 'why'), 340);
     } else if (stage === 'why' || stage === 'space') showToast();
     else if (stage === 'toast') {
       $('prologue-toast').classList.remove('show');
       showDialogue('怎么是昨天的消息？', 'yesterday');
-      later(() => {
+      playback.delay(() => {
         if (stage !== 'yesterday') return;
         stage = 'fading'; $('prologue-black').classList.add('show');
-        later(() => {
+        playback.delay(() => {
           hideDialogue(); $('prologue').classList.remove('show');
           $('prologue-black').classList.remove('show');
           $('intro').classList.add('show'); renderIntroBeat(); stage = 'finished';
