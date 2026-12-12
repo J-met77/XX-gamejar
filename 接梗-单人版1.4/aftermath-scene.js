@@ -135,6 +135,7 @@ const withdrawDeep=[
 ];
 
 async function beginAbsence(){
+ rewind.reachAct(5);
  await transition('at-aftermath','星期一 · 9月16日','11:35',group,'吴迪：梨今天怎么没来上课？','周一 11:35');
  await play(group,absenceStart);
  setTime('11:52');
@@ -211,6 +212,7 @@ function showWithdrawPreview(){
  },rewind.replaying?0:3000));
 }
 async function beginWithdrawal(){
+ rewind.reachAct(6);
  await transition('at-aftermath-dorm rainy','星期二 · 9月17日','01:15','dm','你觉得顾晏这个人怎么样？');
  say('dm','江梨','你觉得顾晏这个人怎么样？');
  await messageWait(2000);

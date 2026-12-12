@@ -122,7 +122,7 @@
     if(stored)Object.assign(stored,{marked:true,ids});
     else records.push({
       type:'message',key,who,content,inGroup,ids,marked:!automatic,
-      time:investigationActive?visitClock.textContent:$('phone-status-time').textContent
+      time:row.dataset.timestamp||chatTimestamp($('phone-status-time').textContent)
     });
     if(!automatic)syncMessageMark(bubble,key,true);
     updateCount();
@@ -248,7 +248,7 @@
       if(visible(.96,.936,.987,.955))ids.push('E02');
     }
     for(const id of ids)collectEvidenceId(id);
-    records.push({type:'photo',time:investigationActive?visitClock.textContent:$('phone-status-time').textContent,src:image.src,ids,left,top,width,height});
+    records.push({type:'photo',time:investigationActive?'9月18日 周三 '+visitClock.textContent:chatTimestamp($('phone-status-time').textContent),src:image.src,ids,left,top,width,height});
     updateCount();
     hint.textContent='照片已保存';
   };
@@ -277,7 +277,7 @@
     }
     clone.removeAttribute('id');
     clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-    records.push({type:'snapshot',ids,time:$('phone-status-time').textContent,html:clone.outerHTML});
+    records.push({type:'snapshot',ids,time:chatTimestamp($('phone-status-time').textContent),html:clone.outerHTML});
     updateCount();
     if(waitingForTap)teachCapture(true);
     else{

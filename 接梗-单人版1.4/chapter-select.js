@@ -110,6 +110,36 @@ const endingCollection=(()=>{
  return {unlock,returning:unlocked.size>0,failures};
 })();
 
+const actPicker=flowElement('dialog','rewind-dialog act-picker',`
+ <header><h2 id="act-title">选择章节</h2><button type="button" id="act-close">关闭</button></header>
+ <p>从所选章节开始。此前的对话按默认回答补齐，需主动收集的证据仍需自己寻找。</p>
+ <div id="act-list"></div>`);
+actPicker.setAttribute('aria-labelledby','act-title');
+[
+ ['序幕','空座位','9月18日 17:20'],
+ ['第一幕','宿舍楼一楼','9月6日'],
+ ['第二幕','食堂','9月6日 19:30'],
+ ['第三幕','分工夜','9月8日 20:00'],
+ ['第四幕','展示日','9月13日 09:10'],
+ ['第五幕','缺席审判','9月16日 11:35'],
+ ['第六幕','撤回','9月17日 01:15'],
+ ['第七幕','自由搜证','9月18日 15:00']
+].forEach(([label,title,date],act)=>{
+ const item=button('',()=>{
+   actPicker.close();
+   if(!act)return $('start').click();
+   $('splash').hidden=true;
+   if(act===1){
+     intro.classList.add('show');
+     renderIntroBeat();
+   }else rewind.skipTo(act);
+ });
+ item.append(element('small','',label),element('strong','',title),element('time','',date));
+ $('act-list').append(item);
+});
+$('act-open').onclick=()=>actPicker.showModal();
+$('act-close').onclick=()=>actPicker.close();
+
 function resumeInvitation(){
  $('splash').hidden=true;
  $('intro').classList.add('show');

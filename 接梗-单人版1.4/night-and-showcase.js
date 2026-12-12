@@ -76,6 +76,7 @@ async function startNightStage(){
    if(choice==='ask')collectEvidenceId('E04');
    await messageWait(1900);
  }else await messageWait(1100);
+ chatDate='9月9日 周一';
  setTime('03:12');
  stamp('guyan','03:12');
  say('guyan','顾晏','[文件] 转专业补课笔记');
@@ -125,6 +126,7 @@ const chapterBlack=element('div','chapter-black');
 chapterBlack.innerHTML='<small>四天后</small><strong>9 月 13 日 · 周五</strong><small>课程展示日</small>';
 intro.append(chapterBlack);
 async function startFridayTransition(){
+ rewind.reachAct(4);
  chapterBlack.classList.add('visible');
  wait(3650).then(()=>chapterBlack.classList.remove('visible'));
  await transition('at-showcase','星期五 · 9月13日','09:10',group,'吴迪：#接龙 今天下午展示 给梨加个油','周五 09:10',[2100,4000,5000]);

@@ -30,7 +30,8 @@ const linkRules=[
 // 一个结论可能有多种取证方式。记录玩家实际校验的那组材料。
 const foundLinks=new Map(), linkPicks=new Set();
 const ruleById=new Map(linkRules.map(rule=>[rule.id,rule]));
-const hintLinks=['time','work','label'];
+const combinations=linkRules.flatMap(rule=>[rule.ids,rule.alternative].filter(Boolean)
+ .map(materials=>({rule,materials})));
 let hintIndex=0;
 
 function missingDirections(ids){
@@ -72,7 +73,7 @@ const board=flowElement('dialog','evidence-workspace',`
     <h2 id="board-heading">证据连线板</h2>
     <output id="link-progress"></output>
    </header>
-   <p class="link-note">点选两到三张卡，再点「校验时间线」。破局时要发送以下三类证据链，各一条。</p>
+   <p class="link-note">选一张卡可获取提示，选齐两到三张再校验。破局时要发送以下三类证据链，各一条。</p>
    <div class="direction-row" id="board-directions"></div>
    <p class="link-evidence-help">记下关键对话、截图、调查现场或搜索群聊都能取证。点「提示连线」看组合，再点材料名找出处。</p>
    <div id="link-picks" aria-label="对比槽" aria-live="polite"></div>
@@ -125,6 +126,9 @@ function shortEvidenceTitle(id){
  return evidence[id].t.replace(/^E\d+\s*·\s*/,'');
 }
 function refreshLink(){
+ hintIndex=0;
+ $('chain-hint').hidden=true;
+ $('link-feedback').textContent='';
  for(const id of linkPicks)if(!collectedEvidence.has(id))linkPicks.delete(id);
  const picks=$('link-picks'), pool=$('link-pool');
  const poolScroll=pool.scrollTop;
@@ -159,7 +163,7 @@ function refreshLink(){
  }
  pool.scrollTop=poolScroll;
  if(!collectedEvidence.size)pool.append(element('p','board-empty','还没有可以连线的记录。'));
- $('link-check').disabled=linkPicks.size<2;
+ $('link-check').disabled=!linkPicks.size;
  $('link-clear').disabled=!linkPicks.size;
  renderDirections($('board-directions'),missingDirections(foundLinks.keys()));
  $('link-progress').textContent='已验证 '+foundLinks.size+' / '+linkRules.length;
@@ -206,36 +210,54 @@ $('link-jump-board').onclick=()=>{
  board.scrollTop=0;
  $('show-chain-hint').focus({preventScroll:true});
 };
-$('show-chain-hint').onclick=()=>{
- const rule=ruleById.get(hintLinks[hintIndex]);
+function showChainHint(){
  const note=$('chain-hint');
  $('link-feedback').textContent='';
  note.hidden=false;
- const materials=rule.alternative&&!rule.ids.every(id=>collectedEvidence.has(id))?rule.alternative:rule.ids;
- note.replaceChildren(directions[rule.direction]+' · ');
+ const picks=[...linkPicks];
+ const options=combinations.filter(({materials})=>picks.every(id=>materials.includes(id)));
+ let prefix='';
+ if(!options.length){
+   if(picks.length>1){
+     note.textContent='这几张卡不在同一条证据链上。只保留一张，再查看它的搭配。';
+     return;
+   }
+   // 旁证可以单独发送，但不能代替正式的连线材料。
+   const related=picks[0]==='application'?'move':'time';
+   prefix='这张是旁证，不能直接连线。可调查相近的线索：';
+   options.push(combinations.find(({rule})=>rule.id===related));
+ }
+ const missing=option=>option.materials.filter(id=>!collectedEvidence.has(id)).length;
+ options.sort((a,b)=>Number(foundLinks.has(a.rule.id))-Number(foundLinks.has(b.rule.id))||missing(a)-missing(b));
+ const index=hintIndex++%options.length;
+ const {rule,materials}=options[index];
+ note.replaceChildren(prefix+rule.title+(options.length>1?'（'+(index+1)+'/'+options.length+'）':'')+' · ');
  for(const [i,id] of materials.entries()){
    if(i)note.append(' → ');
-   const located=collectedEvidence.has(id);
    const item=button(shortEvidenceTitle(id),()=>showEvidenceDetail(id),'hint-source');
-   item.title=located?'查看证据':'查看获取位置';
+   item.title=collectedEvidence.has(id)?'查看证据':'查看获取位置';
+   if(linkPicks.has(id))item.classList.add('picked');
    note.append(item);
  }
- note.scrollLeft=0;
- hintIndex=(hintIndex+1)%hintLinks.length;
-};
+ if(options.length>1)note.append('　再点提示可换一组');
+}
+$('show-chain-hint').onclick=showChainHint;
 $('link-clear').onclick=()=>{
  linkPicks.clear();
  $('link-feedback').textContent='';
  refreshLink();
 };
 $('link-check').onclick=()=>{
+ if(linkPicks.size===1)return showChainHint();
  const matches=ids=>ids?.length===linkPicks.size&&ids.every(id=>linkPicks.has(id));
  const rule=linkRules.find(rule=>matches(rule.ids)||matches(rule.alternative));
  const feedback=$('link-feedback');
  if(!rule){
-   const pair=linkRules.find(rule=>rule.ids.length===2&&rule.ids.every(id=>linkPicks.has(id)));
+   if(combinations.some(({materials})=>[...linkPicks].every(id=>materials.includes(id))))return showChainHint();
+   $('chain-hint').hidden=true;
+   const pair=combinations.find(({materials})=>materials.length===2&&materials.every(id=>linkPicks.has(id)));
    feedback.textContent=pair
-     ?'这里有两条能接上。试试只放入「'+pair.ids.map(shortEvidenceTitle).join('」和「')+'」。'
+     ?'这里有两条能接上。试试只放入「'+pair.materials.map(shortEvidenceTitle).join('」和「')+'」。'
      :'这组记录还接不上。试试「提示连线」里的组合。';
    return;
  }

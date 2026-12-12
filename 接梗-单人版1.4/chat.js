@@ -83,10 +83,21 @@ function append(id,row){
   if(current===id){log.append(row);scrollEnd()}
   return row
 }
-function stamp(id,time){append(id,element('div','chat-time',time))}
+let chatDate='9月6日 周五';
+function chatTimestamp(time){
+  return chatDate+' '+time.slice(-5);
+}
+function stamp(id,time){
+  const label=chatTimestamp(time);
+  threads[id].timestamp=label;
+  append(id,element('div','chat-time',label));
+}
 function say(id,name,text,notifyUnread=true){
   const row=chatRow([name,text])
-  if(name)row.dataset.messageId=id+'-'+threads[id].rows.length;
+  if(name){
+    row.dataset.messageId=id+'-'+threads[id].rows.length;
+    row.dataset.timestamp=threads[id].timestamp;
+  }
   append(id,row)
   if(!name)return row
   const preview=stickerText(text)?'[表情包]':photo(text)||text==='__SHENYI_PHOTO__'?'[图片]':text
@@ -187,10 +198,10 @@ async function play(id,rows,pace){
 function choose(id,panel,attr,fallback,seconds=10){
   const key=id+'/'+attr;
   const wasReplaying=rewind.replaying;
-  const replayChoice=rewind.prepareChoice(key);
+  const buttons=[...panel.querySelectorAll('button[data-'+attr+']')];
+  const replayChoice=rewind.prepareChoice(key,fallback??buttons[0].getAttribute('data-'+attr));
   if(replayChoice)return Promise.resolve(replayChoice.value);
   if(wasReplaying&&current!==id)openThread(id);
-  const buttons=[...panel.querySelectorAll('button[data-'+attr+']')];
   prompt={thread:id,panel};
   renderPrompt();
   scrollEnd();
@@ -264,7 +275,11 @@ async function transition(scene,date,time,id,preview,stampText=time,delays=[600,
   $('intro-phone').classList.add('lowered');
   if(change)await wait(change);
   intro.className='intro show '+scene;
-  if(date)lock.querySelector('.lock-date').textContent=date;
+  if(date){
+    lock.querySelector('.lock-date').textContent=date;
+    const [weekday,day]=date.split(' · ');
+    chatDate=day+' '+weekday.replace('星期','周');
+  }
   lock.querySelector('.lock-time').textContent=time;
   lock.querySelector('strong').textContent=names[id]+'收到一条新消息';
   lock.querySelector('p').textContent=preview;

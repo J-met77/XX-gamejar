@@ -11,6 +11,18 @@ const rewind=(()=>{
    }
  }catch{}
  const journal=[];
+ let targetAct=null;
+ function skipTo(act){
+   targetAct=act;
+   progress.textContent='正在整理此前的聊天记录…';
+   progress.hidden=false;
+   resumeInvitation();
+ }
+ function reachAct(act){
+   if(targetAct!==act)return;
+   targetAct=null;
+   progress.hidden=true;
+ }
  const progress=flowElement('div','rewind-progress','正在回到上一个回答…');
  progress.hidden=true;
  const control=button('回溯',request);
@@ -83,7 +95,12 @@ const rewind=(()=>{
    $('rewind-confirm').disabled=true;
    location.reload();
  };
- function prepareChoice(key){
+ function prepareChoice(key,fallback){
+   // 保留默认回答供回溯复演，跳过的选择不作为回溯点。
+   if(targetAct!==null){
+     journal.push({key,value:fallback});
+     return {value:fallback};
+   }
    if(!replay)return null;
    const step=replay.past[journal.length];
    if(step?.key===key){
@@ -122,5 +139,21 @@ const rewind=(()=>{
      resumeInvitation();
    },{once:true});
  }
- return {prepareChoice,checkpoint,remember,finalSubmitted,now,get replaying(){return !!replay}};
+ const home=button('返回首页',()=>{
+   pauseStarted=performance.now();
+   playback.pause();
+   leave.showModal();
+   $('stay-here').focus();
+ });
+ home.id='return-home';
+ $('story-controls').append(home);
+ const leave=flowElement('dialog','rewind-dialog',`
+   <h2 id="leave-title">返回首页？</h2>
+   <p>本次剧情进度和搜集的证据将清空，已解锁的结局会保留。</p>
+   <div class="board-actions"><button id="stay-here">继续游玩</button><button id="leave-game">返回首页</button></div>`);
+ leave.setAttribute('aria-labelledby','leave-title');
+ leave.addEventListener('close',releaseClock);
+ $('stay-here').onclick=()=>leave.close();
+ $('leave-game').onclick=()=>location.reload();
+ return {skipTo,reachAct,prepareChoice,checkpoint,remember,finalSubmitted,now,get replaying(){return !!replay||targetAct!==null}};
 })();

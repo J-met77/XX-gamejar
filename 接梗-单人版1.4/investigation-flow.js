@@ -221,6 +221,7 @@ function updateVisitClock(){
  }
 }
 function beginInvestigation(){
+ rewind.reachAct(7);
  $('phone-continue').classList.remove('show');
  $('intro-phone').classList.add('lowered');
  setTimeout(()=>{
@@ -398,7 +399,7 @@ const finalChats={
  he:[['沈以','是顾晏。从头到尾都是他。'],[null,'（群里安静了很久。）'],['顾晏','……新同学是不是误会了什么 🙂'],[null,'十分钟后'],[null,'顾晏退出群聊。']],
  we:[['沈以','是吴迪和宋璐。'],['江梨','……'],['江梨','吴迪是嘴欠。宋璐……'],['江梨','宋璐以前是我最好的朋友。'],[null,'（她低头看着屏幕，很久。）'],['江梨','你说得对。是他们。'],[null,'（她低头，看了一眼包里的表。）']],
  be:[['沈以','是吴迪和宋璐。一个起头，一个递话。'],['吴迪','？'],['宋璐','我递什么了？'],[null,'（群里乱起来。江梨看着屏幕，没有再看你。）']],
- timeout:[[null,'17:00。'],[null,'教务处关门。']]
+ timeout:[[null,'9月18日 周三 17:00'],[null,'教务处关门。']]
 };
 let finalSent=false,finalDeadline=0,finalRevision=0;
 function isFinalGroup(key){return ['ce','te','he','be'].includes(key)}
@@ -429,7 +430,7 @@ function startFinalChat(){
  $('final-contact').innerHTML='江梨 <span>正在输入…</span>';
  judgement.querySelector('time').textContent='16:55';
  loadFinalLog('dm');
- appendFinalLine([null,'9 月 18 日　16:55']);
+ appendFinalLine([null,'9月18日 周三 16:55']);
  appendFinalLine([null,'（已经三分钟了。她打好了，又删掉。）']);
  appendFinalLine([null,'（她不是在等你劝她。她是在等一个不发的理由。）']);
  startJudgeClock(finalTimeRemaining);
@@ -530,7 +531,7 @@ function playFinalLines(lines,done){
 function switchConversation(name,history){
  $('final-contact').textContent=name;
  loadFinalLog(history);
- appendFinalLine([null,'9 月 18 日　16:55']);
+ appendFinalLine([null,'9月18日 周三 16:55']);
 }
 function finishFinalChat(key){
  endingCollection.unlock(key,earnedTruth(key));

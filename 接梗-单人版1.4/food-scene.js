@@ -9,6 +9,7 @@ foodActions.innerHTML='<span class="countdown"></span><div class="food-options">
 $('phone-input').before(foodActions);
 
 async function startFoodScene(){
+ rewind.reachAct(2);
   await transition('at-food','星期五 · 9月6日','19:30',group,'吴迪：家人们谁懂啊，今天食堂阿姨手不抖了','19:30',[550,2300,4200]);
   await play(group,foodLines);
   foodChoiceKind=await choose(group,foodActions,'food','mark');
@@ -32,6 +33,7 @@ async function startFoodScene(){
     const text={join:'明天拼桌？',deflect:'刚来就这么关注梨呀？ 🙂',receipt:'真没什么事。明天一起吃饭？'}[route];
     await messageWait(1500);
     await notify(recipient,text);
+    stamp(recipient,'19:30');
     say(recipient,names[recipient],text);
     const label=recipient==='song'?'没有啦，就是关心一下同学':'好啊~';
     await choices(recipient,{reply:label},null,0,'food-reply');

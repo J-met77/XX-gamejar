@@ -32,6 +32,7 @@ const assignmentParts=[
 ];
 
 async function startAssignmentScene(){
+ rewind.reachAct(3);
   await transition('at-dorm','星期日 · 9月8日','20:00',group,'吴迪：来了来了 一周一度分活大会 xswl','周日 20:00',[500,2300,4300]);
   for(const [index,[time,lines]] of assignmentParts.entries()){
     if(index){setTime(time);stamp(group,time)}

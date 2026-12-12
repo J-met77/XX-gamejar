@@ -36,7 +36,7 @@ dialog p{line-height:1.9;white-space:pre-line}
 .places button[data-place="食堂"]{left:20%;top:77%}
 .places button[data-place="宿舍走廊"]{left:69%;top:79%}
 }
-.splash{position:fixed;inset:0;z-index:10;background:#203c3b url("opening.png") center/cover no-repeat;display:flex;align-items:center;color:#f3eee2}
+.splash{position:fixed;inset:0;z-index:10;overflow-y:auto;background:#203c3b url("opening.png") center/cover no-repeat;display:flex;align-items:safe center;color:#f3eee2}
 .splash[hidden]{display:none}
 .splash-content{margin-left:8%;max-width:470px;text-shadow:0 3px 14px #0d282ab0}
 .splash small{font-size:14px;letter-spacing:.35em;color:#dddbc9}
@@ -438,7 +438,8 @@ to{opacity:.55}
  .judgement-screen{background:linear-gradient(#17292077,#17292077),url("library-corner.png") center/cover}
  .library-view{display:none}
  .judgement-layout{grid-template-columns:minmax(0,1fr);max-height:98dvh;width:min(100%,480px)}
- .judgement-screen .final-phone{grid-row:1;height:95dvh}
+ .judgement-screen{padding-top:max(64px,calc(env(safe-area-inset-top) + 60px))}
+ .judgement-screen .final-phone{grid-row:1;height:calc(100dvh - max(64px,calc(env(safe-area-inset-top) + 60px)) - 16px)}
  .exploring .places button[data-place="打印店"]{left:23%;top:52%}
  .exploring .places button[data-place="教务处"]{left:65%;top:16%}
  .exploring .places button[data-place="宿舍走廊"]{left:65%}
@@ -482,7 +483,7 @@ to{opacity:.55}
  @media(max-width:600px){
    .splash-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
    .splash-actions button{padding:11px 4px;font-size:16px}
-   .splash-actions #start:has(+ #skip-prologue){grid-column:1/-1}
+   .splash-actions #start:not(:has(+ #skip-prologue)){grid-column:1/-1}
  }
  .splash button.secondary{background:#12282699;color:#e9e4d7;border:1px solid #e4decb66}
  #ending-gallery{width:min(680px,94vw);max-height:90dvh;overflow:auto;background:#172821;color:#f2eddf;padding:clamp(16px,4vw,34px);border:1px solid #586f60;border-radius:12px}

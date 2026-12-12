@@ -141,7 +141,8 @@
 #link-progress { white-space: nowrap; font-weight: 700; color: #41664f; }
 .link-note { margin: 11px 0 3px; color: #566b61; }
 .link-evidence-help { margin: 0 0 15px; color: #566b61; font-size: .86rem; }
-#chain-hint { margin: 9px 0 0; color: #3a6149; font-size: clamp(.73rem, 3.3vw, .85rem); white-space: nowrap; overflow-x: auto; }
+#chain-hint { margin: 9px 0 0; color: #3a6149; font-size: clamp(.73rem, 3.3vw, .85rem); }
+#chain-hint .picked { font-weight: bold; }
 #link-picks {
   min-height: 61px;
   padding: 8px 12px;
@@ -396,3 +397,19 @@ body:has(.ending-screen:not([hidden])) #story-controls { display: none; }
   padding: 12px;
 }
 #prologue-chat-screen:has(.prologue-continue:not([hidden])) .prologue-input { display:none; }
+
+#splash:not([hidden]) ~ #story-controls { display: none; }
+.splash-content { padding-block:20px; }
+.act-picker header { display:flex; justify-content:space-between; align-items:center; }
+.act-picker p { font-size:14px; color:#52665d; }
+#act-list { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#act-list button { display:grid; grid-template-columns:auto 1fr; align-items:center; text-align:left; gap:2px 14px; padding:12px; background:#eef0e6; color:#264338; border:1px solid #c3cebd; }
+#act-list small { grid-row:span 2; font-size:13px; min-width:3em; text-align:center; }
+#act-list time { font:12px system-ui; opacity:.78; }
+#act-list button:is(:hover,:focus-visible) { color:#fff9e9; background:#295246; }
+@media(max-width:520px){
+ #act-list { grid-template-columns:1fr; gap:6px; }
+ #act-list button { grid-template-columns:auto 1fr auto; gap:8px; padding:12px 8px; font-size:14px; }
+ #act-list small { grid-row:auto; }
+ #story-controls button { padding-inline:7px; min-width:60px; }
+}

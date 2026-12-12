@@ -12,7 +12,7 @@
 <div class="lock-date">9 月 18 日 · 雨后</div>
 <div class="lock-notice" id="prologue-lock-notice"><small>微信　刚刚</small><strong>一条新消息</strong><p>日常速通群（5）</p></div></div>
 <div class="prologue-chat-screen" id="prologue-chat-screen"><div class="chat-head"><span></span><span>日常速通群（5）</span><span class="head-menu">···</span></div>
-<div class="chat-log" id="prologue-chat-log"></div>
+<div class="chat-log" id="prologue-chat-log"><div class="chat-time">9月18日 周三 17:20</div></div>
 <div class="phone-input prologue-input"><span>发送消息…</span></div></div>
 <div class="prologue-profile" id="prologue-profile"><div class="prologue-profile-nav"><button type="button" id="prologue-profile-back" class="prologue-back" aria-label="返回群聊">‹</button><span>朋友圈</span><span>···</span></div>
 <div class="prologue-moments"><div class="prologue-moments-cover"><span class="prologue-cover-label">朋友圈</span><div class="prologue-cover-identity"><div class="prologue-cover-name"><b>江梨</b><small>别麻烦别人。</small></div>
@@ -24,7 +24,7 @@
 <div class="prologue-shot-message"><span class="prologue-shot-crop"></span><span>她是不是有点太敏感了 🙂</span></div></div><small>点击任意位置返回朋友圈</small></div>
 <div class="prologue-toast" id="prologue-toast"><span class="toast-mark">微</span><span class="toast-copy"><b>江梨</b><small>你也觉得是我太敏…</small></span><span class="toast-app">昨天</span></div></div>
 <div class="prologue-black" id="prologue-black"></div></section>
-<section class="splash" id="splash" aria-label="游戏开屏"><div class="splash-content"><small>日常速通群 · 互动故事</small><h1>接梗</h1><p>展示结束以后，故事才刚开始。</p><p class="splash-hint">你刚转进这个专业，被拉进一个热热闹闹的班级群。有人说，上学期有个女生，被这群人的玩笑开到转了宿舍。<br>有的人是串着玩，有的人，是故意串。<br>笑归笑——看清楚每一个人。</p><div class="splash-actions"><button id="start" type="button">开始探索</button><button id="chapter-open" type="button" class="secondary">结局收集</button></div></div></section>
+<section class="splash" id="splash" aria-label="游戏开屏"><div class="splash-content"><small>日常速通群 · 互动故事</small><h1>接梗</h1><p>展示结束以后，故事才刚开始。</p><p class="splash-hint">你刚转进这个专业，被拉进一个热热闹闹的班级群。有人说，上学期有个女生，被这群人的玩笑开到转了宿舍。<br>有的人是串着玩，有的人，是故意串。<br>笑归笑——看清楚每一个人。</p><div class="splash-actions"><button id="start" type="button">开始探索</button><button id="act-open" class="secondary" type="button">选择章节</button><button id="chapter-open" type="button" class="secondary">结局收集</button></div></div></section>
 <section class="intro" id="intro" aria-label="开场剧情"><img class="intro-person manager" src="宿管.png" alt=""><img class="intro-person student" src="沈以.png" alt=""><div class="intro-phone" id="intro-phone"><div class="phone-status"><span id="phone-status-time">19:02</span><span>●●●　Wi‑Fi　▰</span></div>
 <div class="phone-lock" id="phone-lock"><div class="lock-time">19:02</div>
 <div class="lock-date">星期五 · 9月6日</div>
@@ -102,6 +102,7 @@ async function beginIntroChat(){
  if(choice==='photo')foodStats.共谋++;
  await play(group,branch.group,()=>950);
  await notify('dm',branch.dm[0],'19:16');
+ stamp('dm','19:16');
  await play('dm',branch.dm.map(line=>['江梨',line]),()=>1200);
  if(choice!=='photo'){
    await messageWait(1200);
