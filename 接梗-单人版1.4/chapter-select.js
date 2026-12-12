@@ -110,13 +110,6 @@ const endingCollection=(()=>{
  return {unlock,returning:unlocked.size>0,failures};
 })();
 
-// 只在沉默结局的下一次加载使用，刷新普通页面不会误进剧情。
-const returnToInvitation='jiegeng.invitation.once';
-function repeatInvitation(){
- try{sessionStorage.setItem(returnToInvitation,'1')}catch{return false}
- location.reload();
- return true;
-}
 function resumeInvitation(){
  $('splash').hidden=true;
  $('intro').classList.add('show');
@@ -138,9 +131,9 @@ if(endingCollection.returning){
  skip.id='skip-prologue';
  $('start').after(skip);
 }
-try{
- if(sessionStorage.getItem(returnToInvitation)==='1'){
-   sessionStorage.removeItem(returnToInvitation);
-   resumeInvitation();
- }
-}catch{}
+const rainReturn=new URL(location.href);
+if(rainReturn.searchParams.get('from')==='rain'){
+ rainReturn.searchParams.delete('from');
+ try{history.replaceState(null,'',rainReturn.href)}catch{}
+ $('start').click();
+}

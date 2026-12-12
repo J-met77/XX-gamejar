@@ -398,7 +398,7 @@ const finalChats={
  he:[['沈以','是顾晏。从头到尾都是他。'],[null,'（群里安静了很久。）'],['顾晏','……新同学是不是误会了什么 🙂'],[null,'十分钟后'],[null,'顾晏退出群聊。']],
  we:[['沈以','是吴迪和宋璐。'],['江梨','……'],['江梨','吴迪是嘴欠。宋璐……'],['江梨','宋璐以前是我最好的朋友。'],[null,'（她低头看着屏幕，很久。）'],['江梨','你说得对。是他们。'],[null,'（她低头，看了一眼包里的表。）']],
  be:[['沈以','是吴迪和宋璐。一个起头，一个递话。'],['吴迪','？'],['宋璐','我递什么了？'],[null,'（群里乱起来。江梨看着屏幕，没有再看你。）']],
- timeout:[[null,'17:00。'],[null,'教务处关门。'],['江梨','没事哈哈，我最近状态不太好。'],[null,'（她退出了群聊。）'],[null,'（手机屏幕暗下去。）'],[null,'（再亮起来的时候，是 19:02。）'],[null,'9 月 6 日，周五。'],[null,'你已被拉入新群聊。']]
+ timeout:[[null,'17:00。'],[null,'教务处关门。']]
 };
 let finalSent=false,finalDeadline=0,finalRevision=0;
 function isFinalGroup(key){return ['ce','te','he','be'].includes(key)}
@@ -534,9 +534,9 @@ function switchConversation(name,history){
 }
 function finishFinalChat(key){
  endingCollection.unlock(key,earnedTruth(key));
- if(key==='timeout'&&repeatInvitation())return;
+ if(key==='timeout')return playEndingFilm(key);
  $('final-next').hidden=false;
- $('final-next').onclick=()=>showEnding(key);
+ $('final-next').onclick=()=>playEndingFilm(key);
  const log=$('final-log');
  log.scrollTop=log.scrollHeight;
 }
@@ -578,10 +578,7 @@ function sendFinalChat(key){
    judgement.querySelector('time').textContent='17:00';
    const opening=finalChats.timeout.slice(0,5);
    if(foundLinks.size)opening.splice(2,0,[null,foundLinks.size===linkRules.length?'（每一条线都接上了。可我一句话也没发出去。）':'（我又看了一眼那些连起来的记录。还是晚了。）']);
-   playFinalLines(opening,()=>{
-     judgement.querySelector('time').textContent='19:02';
-     playFinalLines(finalChats.timeout.slice(5),()=>finishFinalChat(key));
-   });
+   playFinalLines(opening,()=>finishFinalChat(key));
    return;
  }
  const direct=ids.filter(id=>privateOnly.has(id));
@@ -684,6 +681,31 @@ timeout:{kind:'？？？ ending',title:'沉默',body:['沈以看着群里的聊�
 };
 function earnedTruth(key){
  return key==='he'&&foundLinks.size===linkRules.length&&collectedEvidence.has('E09');
+}
+function playEndingFilm(key){
+ const next=$('final-next');
+ next.hidden=true;
+ const film=document.createElement('iframe');
+ film.title='结局演出';
+ film.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:black;z-index:2147483647';
+ const filename=key==='ne'?'ending.html':'ending-'+(key==='timeout'?'unknown':key)+'.html';
+ film.src='endings/'+filename;
+ function complete(event){
+   if(event.source!==film.contentWindow)return;
+   if(event.data!==(key==='timeout'?'jiegeng:prologue':'jiegeng:summary'))return;
+   window.removeEventListener('message',complete);
+   if(key==='timeout'){
+     const target=new URL(location.href);
+     target.searchParams.set('from','rain');
+     location.replace(target.href);
+     return;
+   }
+   film.remove();
+   showEnding(key);
+ }
+ window.addEventListener('message',complete);
+ film.onload=()=>film.focus();
+ document.body.append(film);
 }
 function showEnding(key){
  cancelAnimationFrame(judgeTimer);
