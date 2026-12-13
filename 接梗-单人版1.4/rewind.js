@@ -21,13 +21,13 @@ const rewind=(()=>{
  function reachAct(act){
    if(targetAct!==act)return;
    targetAct=null;
+   sync();
    progress.hidden=true;
  }
  const progress=flowElement('div','rewind-progress','正在回到上一个回答…');
  progress.hidden=true;
  const control=button('回溯',request);
  control.id='rewind-button';
- control.hidden=true;
  $('story-controls').append(control);
  const endingControl=button('重选终局回答',request);
  endingControl.id='ending-rewind';
@@ -50,9 +50,11 @@ const rewind=(()=>{
  };
  function now(){return (pauseStarted??performance.now())-pausedTotal}
  function sync(){
-   control.hidden=!!replay||(!finalAvailable&&previousIndex()<0);
+   control.disabled=!!replay||targetAct!==null||(!finalAvailable&&previousIndex()<0);
+   control.title=control.disabled?'暂无可回溯的回答':'回到上一个回答';
    endingControl.hidden=!finalAvailable;
  }
+ sync();
  function releaseClock(){
    if(pauseStarted===null)return;
    pausedTotal+=performance.now()-pauseStarted;

@@ -83,10 +83,11 @@ async function startNightStage(){
  nextScene(startNotesClass,'点击手机外，继续下一段');
 }
 
-function sceneLines(lines){
+function sceneLines(lines, recording){
  return new Promise(resolve=>{
    let index=0;
    function next(){
+     window.shenVoice(index<lines.length ? "N"+recording+"_"+index : null);
      if(index===lines.length){
        cgNarration.hidden=true;
        resolve();
@@ -103,7 +104,7 @@ async function startNotesClass(){
  $('intro-phone').classList.add('lowered');
  await wait(750);
  intro.className='intro show at-showcase';
- await sceneLines(classNarration);
+ await sceneLines(classNarration,1);
  openThread(group);
  setTime('10:10');
  stamp(group,'9月9日 周一 10:10');
@@ -118,7 +119,7 @@ async function startNotesClass(){
    await messageWait(900);
    await play(group,answer==='join'?[['顾晏','应该的 🙂'],['吴迪','晏神排面']]:[['顾晏','……哈哈，过奖。'],['吴迪','？这话怎么听着这么耳熟']]);
  }
- await innerThought(['他整理得好仔细……','不像随手整理的。']);
+ await innerThought(['他整理得好仔细……','不像随手整理的。'],['B01','B02']);
  startFridayTransition();
 }
 
@@ -155,7 +156,7 @@ async function showcase(){
  $('intro-phone').classList.add('lowered');
  await wait(750);
  intro.classList.add('at-showcase-cg');
- await sceneLines(cgLines);
+ await sceneLines(cgLines,7);
  setTime('14:20');
  openThread(group);
  $('intro-phone').classList.remove('lowered');
@@ -181,7 +182,7 @@ async function showcase(){
  }
  $('intro-phone').classList.add('lowered');
  await wait(750);
- await sceneLines([stageResults[choice]]);
+ await sceneLines([stageResults[choice]],({dm:9,group:16,silent:25})[choice]);
  startCelebrationScene();
 }
 async function startCelebrationScene(){

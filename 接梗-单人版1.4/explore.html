@@ -150,8 +150,10 @@ function startChatSequence(){
  notice.addEventListener('click',openInvitation);
  continueWith(()=>{
    $('intro-thought').classList.add('show');
+   window.shenVoice('A02');
    continueWith(()=>{
      notice.removeEventListener('click',openInvitation);
+     window.shenVoice();
      beginIntroChat();
    });
  });
@@ -160,10 +162,11 @@ function renderIntroBeat(){
  const [speaker,line,who]=introBeats[introIndex];
  $('intro-speaker').textContent=speaker;
  $('intro-text').textContent=line;
+ window.shenVoice(who==='manager' ? 'SG-01' : 'A01');
  for(const person of intro.querySelectorAll('.intro-person'))person.style.opacity=person.classList.contains(who)?'1':'0';
  continueWith(()=>{
    if(++introIndex<introBeats.length)renderIntroBeat();
-   else startChatSequence();
+   else { window.shenVoice(); startChatSequence(); }
  });
 }
 $('chat-log').addEventListener('click',e=>{
@@ -194,7 +197,8 @@ $('chat-log').addEventListener('click',e=>{
 });
 </script>
 <div id="story-controls" role="group" aria-label="剧情控制"><button id="speed-chip" type="button" title="切换剧情倍速 · 点击聊天空白处显示下一条 · 倒计时按实际时间计算">▶ 1x</button></div>
-<script src="playback.js"></script>
+<script src="shen-voice.js"></script><script src="narration.js"></script>
+<script src="music.js"></script><script src="playback.js"></script>
 <script defer src="new-player-guide.js"></script>
 <script src="notice-interactions.js"></script><dialog class="meal-view" id="meal-view"><div id="meal-viewport"><img id="meal-enlarged" alt="餐盘照片"></div><button type="button" id="meal-close">关闭</button></dialog>
 <script src="chat.js"></script>

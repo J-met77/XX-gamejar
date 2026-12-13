@@ -18,6 +18,7 @@
   let viewedScreenshot = false;
   function showDialogue(text, next) {
     stage = next;
+    window.shenVoice(({space:'P01',why:'P02',yesterday:'P03'})[next]);
     $('prologue-phone').classList.remove('show');
     $('prologue-dim').classList.add('show');
     $('prologue-person').classList.add('show');
@@ -25,6 +26,7 @@
     $('prologue-dialogue').classList.add('show');
   }
   function hideDialogue() {
+    window.shenVoice();
     $('prologue-dialogue').classList.remove('show');
     $('prologue-person').classList.remove('show');
     $('prologue-dim').classList.remove('show');
@@ -34,12 +36,14 @@
     const phone = $('prologue-phone');
     phone.classList.remove('put-down');
     phone.classList.add('show', 'pick-up');
+    window.storyCue?.('buzz');
   }
   function showToast() {
     stage = 'toast';
     showPhone();
     $('prologue-profile').classList.remove('show');
     $('prologue-toast').classList.add('show');
+    window.storyCue?.('buzz');
   }
   function addLine(line) {
     const log = $('prologue-chat-log');
@@ -69,9 +73,9 @@
     }
     log.scrollTop = log.scrollHeight;
   }
-  $('start').onclick = () => { $('splash').hidden = true; $('prologue').classList.add('show'); };
+  $('start').onclick = () => { $('splash').hidden = true; $('prologue').classList.add('show'); window.shenVoice('N5_0'); };
   $('prologue-paper').onclick = e => {
-    e.stopPropagation(); stage = 'form';
+    e.stopPropagation(); stage = 'form'; window.shenVoice();
     $('prologue-paper').hidden = true; $('prologue-caption').hidden = true;
     $('prologue-form-screen').classList.add('show');
   };
@@ -88,6 +92,7 @@
     $('prologue-chat-screen').classList.add('show');
     lines.forEach((line, i) => playback.message(() => {
       if (stage !== 'chat') return;
+      if(line[0]!=='system') window.storyCue?.('ping');
       addLine(line);
       if (i === lines.length - 1) playback.message(() => { if (stage === 'chat') { stage = 'chat-ready'; proceed.hidden=false; } }, 550);
     }, 250 + i * 950));
@@ -113,7 +118,7 @@
       proceed.hidden=true;
       $('prologue-phone').classList.add('put-down');
       stage = 'transition';
-      playback.delay(() => showDialogue('他认得这个空格。', 'space'), 340);
+      playback.delay(() => showDialogue('……这个空格，我好像在哪儿见过。', 'space'), 340);
     } else if (stage === 'chat-ready' && !e.target.closest('#prologue-profile')) {
       proceed.hidden=true;
       $('prologue-phone').classList.add('put-down');
@@ -123,7 +128,7 @@
     else if (stage === 'toast') {
       $('prologue-toast').classList.remove('show');
       showDialogue('怎么是昨天的消息？', 'yesterday');
-      playback.delay(() => {
+      setTimeout(() => {
         if (stage !== 'yesterday') return;
         stage = 'fading'; $('prologue-black').classList.add('show');
         playback.delay(() => {
@@ -131,7 +136,7 @@
           $('prologue-black').classList.remove('show');
           $('intro').classList.add('show'); renderIntroBeat(); stage = 'finished';
         }, 700);
-      }, 1000);
+      }, 2200);
     }
   };
 })();

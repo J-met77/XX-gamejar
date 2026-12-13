@@ -246,25 +246,16 @@
 }
 #arch-form { display: flex; gap: 8px; margin-bottom: 12px; }
 #arch-form input { min-width: 0; flex: 1; }
-/* 剧情控制紧贴聊天手机，窄屏时在手机上方并排显示。 */
+/* 剧情工具固定在安全区右上角，手机留出顶部操作空间。 */
 #story-controls {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
   z-index: 25;
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
-body.exploring #story-controls {
-  left: auto;
-  right: max(12px, env(safe-area-inset-right));
-}
-#intro.show ~ #story-controls, #prologue.show ~ #story-controls {
-  top: calc(50% - min(395px, 41vh) + 8px);
-  left: calc(50% + 225px + 14px);
-  flex-direction: column;
-}
-#story-controls button, #ending-rewind {
+#ending-rewind {
   border: 1px solid #cdd6c5;
   border-radius: 8px;
   padding: 8px 12px;
@@ -273,23 +264,32 @@ body.exploring #story-controls {
   font: inherit;
   cursor: pointer;
 }
-#story-controls button { min-width: 74px; min-height: 40px; }
-#story-controls button:focus-visible { outline: 3px solid #ffde97; }
-#story-controls button:active { background: #36624f; }
+#story-controls button {
+  min-width: 54px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  background: transparent;
+  color: #fffdf4;
+  font: 500 14px system-ui;
+  text-shadow: 0 1px 3px #11241fee, 0 0 6px #11241fa6;
+}
+#story-controls button:disabled { opacity: .62; cursor: default; }
+#story-controls button:enabled:hover { text-decoration: underline; text-underline-offset: 4px; }
+#story-controls button:focus-visible { outline: 2px solid #ffde97; outline-offset: 2px; }
+#story-controls button:enabled:active { opacity: .8; }
 #speed-chip { display: none; font-variant-numeric: tabular-nums; }
 #intro.show ~ #story-controls #speed-chip,
 #prologue.show ~ #story-controls #speed-chip { display: block; }
 #rewind-button[hidden], #ending-rewind[hidden] { display: none; }
 
-@media (max-width: 720px), (max-height: 520px) {
-  #intro.show ~ #story-controls, #prologue.show ~ #story-controls {
+@media (max-width: 960px), (max-height: 520px) {
+  #story-controls {
     top: max(8px, env(safe-area-inset-top));
     right: max(12px, env(safe-area-inset-right));
-    left: auto;
-    flex-direction: row;
   }
   #story-controls button { min-height: 44px; }
-  #prologue-phone {
+  #intro-phone, #prologue-phone {
     max-height: calc(100dvh - 2 * (max(8px, env(safe-area-inset-top)) + 48px));
   }
 }

@@ -99,6 +99,7 @@ function say(id,name,text,notifyUnread=true){
     row.dataset.timestamp=threads[id].timestamp;
   }
   append(id,row)
+  if(name && notifyUnread) window.storyCue?.(name===me?'keys':'ping')
   if(!name)return row
   const preview=stickerText(text)?'[表情包]':photo(text)||text==='__SHENYI_PHOTO__'?'[图片]':text
   threads[id].preview.textContent=(id===group?name+'：':'')+preview

@@ -702,11 +702,13 @@ function playEndingFilm(key){
      return;
    }
    film.remove();
+   window.storyEnding?.(false);
    showEnding(key);
  }
  window.addEventListener('message',complete);
  film.onload=()=>film.focus();
  document.body.append(film);
+ window.storyEnding?.(true);
 }
 function showEnding(key){
  cancelAnimationFrame(judgeTimer);
@@ -729,6 +731,8 @@ function showEnding(key){
  mono.replaceChildren(...lines.map(text=>element('p','',text)));
  $('truth-open').hidden=!earnedTruth(key);
  ending.hidden=false;
+ if(foundLinks.size && (key==='ne'||key==='ce')) window.shenVoice(key==='ne'?'N13_0':'N14_0');
+ if(key==='te' && !missingDirections(attached).length && foodStats.共谋!==1) window.shenVoice('N15_0');
  ending.scrollTop=0;
 }
 for(const button of judgement.querySelectorAll('[data-accuse]')){

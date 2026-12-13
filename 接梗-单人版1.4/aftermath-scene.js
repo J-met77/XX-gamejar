@@ -232,13 +232,13 @@ async function beginWithdrawal(){
    await messageWait(1100);
    await play('dm',deep?withdrawDeep:[['江梨',ask?'没事，发错了哈哈。早点睡吧。':'哈哈早点睡。']]);
    if(deep){
-     await innerThought(['宋璐。','这两个字，她第一次说得这么轻。']);
+     await innerThought(['宋璐。','这两个字，她第一次说得这么轻。'],['C01','C02']);
      return beginAfterMorning();
    }
  }
  nextScene(beginAfterMorning,'点击手机外，进入次日');
 }
-async function innerThought(lines){
+async function innerThought(lines, clips=[]){
  const phone=$('intro-phone'), person=intro.querySelector('.intro-person.student');
  const box=$('intro-dialogue');
  phone.classList.add('lowered');
@@ -246,9 +246,11 @@ async function innerThought(lines){
  person.style.opacity='1';
  $('intro-speaker').textContent='沈以（内心）';
  box.style.display='';
- for(const line of lines){
+ for(const [i,line] of lines.entries()){
    $('intro-text').textContent=line;
+   window.shenVoice(clips[i]);
    await new Promise(continueWith);
+   window.shenVoice();
  }
  box.style.display='none';
  person.style.opacity='0';
