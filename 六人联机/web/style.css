@@ -2,3 +2,14 @@
 @media(min-width:800px){.device{height:min(96vh,1060px);border-radius:23px;box-shadow:0 23px 90px #071d20aa}.content{padding:22px 27px 32px}.nav button{gap:4px}.hero{min-height:205px}.top{padding:17px 24px}.content>.stack{gap:16px}}
 @media(max-width:720px){.cover{background-position:62% center}.coverInner{display:flex;flex-direction:column;gap:26px;align-items:stretch;max-width:480px;padding:14px 0 0}.cover .start{padding:20px;gap:11px;border-radius:19px}.welcome h1{font-size:76px;margin:5px 0 8px}.welcome .quote{font-size:19px}.cover>footer{padding:20px 0 max(20px,env(safe-area-inset-bottom))}.cover>header{padding-bottom:14px}.room{padding:18px}.paper{padding:15px}.content{padding:14px}.strip{font-size:11px}.top h3{font-size:16px}.clock{font-size:18px}.top{padding-left:14px;padding-right:14px}.brand{font-size:12px}.start h2{font-size:21px}}
 @media(max-width:370px){.start .row button{padding:10px}.strip{padding:7px}.coverInner{width:92%}.top .row{gap:4px}.clock{font-size:16px}.welcome h1{font-size:60px}.person{padding:7px;gap:6px}}
+
+.compass{background:linear-gradient(119deg,#fffefa 55%,#eef4e9);border-color:#d1dfd2}
+.signal{font-size:13px;border-left:3px solid #b68a41;color:#7c5723;padding:4px 10px;background:#faf2dd;border-radius:0 7px 7px 0}
+.journal{background:#fffbef;border-color:#e6dabe}
+.journal textarea{background:repeating-linear-gradient(transparent 0 27px,#dfdfce 27px 28px);line-height:28px;padding:0 5px;border:none;border-radius:0;resize:vertical}
+.journal small,.excerpt small{color:#746744}
+.journal details[open] summary{margin-bottom:10px}
+.excerpt{padding:10px 12px;margin:8px 0;border-left:2px solid #baa273;background:#fffdf6}
+.excerpt p{white-space:pre-wrap;overflow-wrap:anywhere}
+.nav button span{white-space:nowrap}
+@media(max-width:380px){.compass .wrap button{padding:9px;font-size:13px}}

@@ -15,7 +15,15 @@ async function sendBox(i,link,json,epoch){
   const part=bytes.subarray(k,k+24000),plain=new Uint8Array(head.length+part.length);
   plain.set(head);plain.set(part,head.length);
   const sealed=nacl.box.after(plain,nonce,link.shared);
-  await sendAPI('signal',{to:i,kind:'box',value:[b64(nonce),b64(sealed)],gen:link.gen});
+  const envelope={to:i,kind:'box',value:[b64(nonce),b64(sealed)],gen:link.gen};
+  for(let attempt=0;;attempt++){
+   try{await sendAPI('signal',envelope);break}
+   catch(error){
+    if(attempt===2||![429,503].includes(error.status))throw error;
+    await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));
+    if(links[i]!==link||epoch!==room?.epoch)return;
+   }
+  }
  }
 }
 function enqueueBox(i,link,kind,json){
@@ -57,7 +65,7 @@ const backup=()=>room?.people.findIndex((p,i)=>p?.live&&i!==room.host&&connected
 const sendAPI=async(op,extra={})=>{
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),6500);
  try{let res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...seat,...helloKeys,op,...extra}),signal:ctrl.signal});
- if(!res.ok)throw Error('联机服务未响应');let info=await res.json();if(info.error)throw Error(info.error);return info}finally{clearTimeout(timeout)}
+ if(!res.ok)throw Object.assign(Error('联机服务未响应'),{status:res.status});let info=await res.json();if(info.error)throw Error(info.error);return info}finally{clearTimeout(timeout)}
 };
 function applyView(v){
  if(!v.book)v.book=STORY.books[R[v.r]].slice(0,v.a+1);
@@ -73,12 +81,65 @@ function submit(type,data={}){
 function processCommand(r,c,from){
  if(!state||!c||typeof c!=='object'||typeof c.id!=='string')return;
  if(!state.practice&&tick(state)){state.rev++;broadcast()}
+ // Let the host resume if the player who paused has actually disconnected.
+ if(c.type==='pause'&&state.paused&&!offline&&from===undefined&&c.idx===state.idx&&
+    !state.seen.includes(c.id)&&!room.people[state.roles.indexOf(state.by)]?.live)state.by=r;
  const ok=state.seen.includes(c.id)||act(state,r,c);
  if(ok)broadcast();else if(from===undefined)toast('行动已过期或条件未满足。');
  if(from!==undefined)sendPacket(from,{kind:'ack',id:c.id,ok,epoch:room.epoch});
 }
+
+// Refresh recovery stays in this tab. Long-term saves are explicitly requested.
+let restorePlan=null,cacheWarning=false;
+const saveKey='jg-table-v1',refreshKey='jg-refresh-v1';
+function shiftTimers(g,delta){
+ g.end+=delta;g.start+=delta;g.spoke+=delta;
+ if(g.flash)g.flash.end+=delta;
+ if(g.flags.due)g.flags.due+=delta;
+}
+function checkpoint(){
+ if(!offline&&!room?.started)return;
+ try{
+  sessionStorage.setItem(refreshKey,JSON.stringify({code:seat?.code,epoch:room?.epoch,state,soloRole,savedAt:Date.now()}));
+ }catch{if(!cacheWarning){cacheWarning=true;toast('本页无法保存刷新进度，请保持页面开启。')}}
+}
+function readTable(){
+ try{
+  const x=JSON.parse(localStorage.getItem(saveKey));
+  if(x?.state?.paused&&x.names?.length===6&&x.state.roles?.length===6)return x;
+ }catch{}
+ return null;
+}
+function saveTable(){
+ if(!isHost()||offline||!state.paused)return;
+ const names=room.people.map(p=>p.name);
+ if(new Set(names).size!==6)return toast('昵称重复，无法唯一对应角色。请保持本局在线。');
+ if(!confirm('在本机保存本局并覆盖上次存档？含所有角色秘密和小群记录，不含私聊正文与私人手记。仅在可信设备上保存。'))return;
+ try{
+  localStorage.setItem(saveKey,JSON.stringify({names,state,time:Date.now()}));
+  toast('已保存。下次在同一网址建房，六人使用原昵称。');
+ }catch{toast('保存失败，请检查浏览器存储空间。')}
+}
+function planRestore(){
+ const x=readTable(),names=room.people.map(p=>p?.name);
+ if(!x||!isHost()||room.started||x.state.quick!==room.quick||new Set(names).size!==6||!names.every(n=>x.names.includes(n)))
+  return toast('请使用与存档相同的模式及六个原昵称。');
+ if(!confirm('请六人核对昵称，确认都是原玩家后恢复。昵称仅用于分配角色，无法验证身份。'))return;
+ restorePlan=x;
+ poll('start');
+}
+function openTable(){
+ const x=restorePlan;restorePlan=null;
+ if(!x)return game(room.quick);
+ const g=x.state;
+ g.roles=room.people.map(p=>g.roles[x.names.indexOf(p.name)]);
+ if(new Set(g.roles).size!==6||g.roles.includes(undefined))return game(room.quick);
+ g.by=g.roles[seat.id];g.rev++;
+ return g;
+}
 function broadcast(only){
  if(!state||!isHost())return;
+ if(only===undefined)checkpoint();
  if(offline){applyView(view(state,soloRole));return}
  const spare=backup();
  if(spare>=0&&(only===undefined||only===spare))
@@ -194,16 +255,23 @@ async function poll(op='poll',extra={}){
   room=info;netOK=true;lastPoll=Date.now();
   if(lastEpoch!==info.epoch){
    lastEpoch=info.epoch;
-   if(!isHost())state=null;
+   if(!isHost()){state=null;sessionStorage.removeItem(refreshKey)}
+   else if(room.started&&op==='resume'){
+    try{
+     const x=JSON.parse(sessionStorage.getItem(refreshKey));
+     if(x?.code===seat.code&&x.epoch===room.epoch&&!x.state.practice){
+      state=x.state;broadcast();
+     }
+    }catch{}
+   }
    else if(snapshot&&room.started){
-    state=snapshot;snapshot=null;const delta=Date.now()+state.restoreLeft-state.end;state.end+=delta;state.spoke+=delta;
-    if(state.flash)state.flash.end+=delta;if(state.flags.due)state.flags.due+=delta;
+    state=snapshot;snapshot=null;const delta=Date.now()+state.restoreLeft-state.end;shiftTimers(state,delta);
     if(state.paused)state.paused=Date.now();
     say(state,'连接恢复 · 已由另一部手机接管本局。');state.rev++;broadcast()
    }
   }
   await exchange(info);
-  if(room.started&&isHost()&&!state&&room.epoch===1&&op==='start'){state=game(room.quick);broadcast()}
+  if(room.started&&isHost()&&!state&&room.epoch===1&&op==='start'){state=openTable();broadcast()}
   if(room.started&&isHost()&&!state&&op!=='start'&&op!=='recover')poll.next=['recover',{}];
   const hostLink=links[room.host];
   if(room.started&&!isHost()&&connected(room.host)&&(!V||lastViewEpoch!==room.epoch||V.rev<room.people[room.host].rev)
@@ -212,6 +280,7 @@ async function poll(op='poll',extra={}){
    sendPacket(room.host,{kind:'hello',epoch:room.epoch});
   }
   if(!V)render();
+  if(V?.paused&&isHost()&&prev?.people[V.roleSeats.indexOf(V.by)]?.live!==room.people[V.roleSeats.indexOf(V.by)]?.live)render();
   if(state&&isHost()&&JSON.stringify(prev?.people.map(p=>p?.live))!==JSON.stringify(room.people.map(p=>p?.live)))broadcast();
  }catch(e){netOK=false;if(!V)toast(e.message);if(e.message.includes('座位已失效')){stopped=true;sessionStorage.removeItem('jg-seat');seat=null;room=null;render()}}
  finally{poll.busy=false;if(poll.next){const args=poll.next;poll.next=null;poll(...args)}else if(!stopped)pollTimer=setTimeout(poll,Object.values(links).some(l=>l.relay)?320:V?1300:520)}
@@ -220,7 +289,7 @@ async function enter(op,name,code,quick){
  if(location.protocol==='file:')return toast('联机请运行“启动六人联机”，用浏览器打开显示的地址。');
  try{seat=await sendAPI(op,{name,code,quick});sessionStorage.setItem('jg-seat',JSON.stringify(seat));stopped=false;await poll()}catch(e){toast(e.message)}
 }
-function rehearse(){offline=true;state=game(true,true);broadcast()}
+function rehearse(){offline=true;soloRole=0;state=game(true,true);broadcast()}
 setInterval(()=>{
  if(!offline&&V)netOK=Date.now()-lastPoll<6500;
  if(isHost()&&state&&(offline||netOK)&&tick(state)){state.rev++;broadcast()}

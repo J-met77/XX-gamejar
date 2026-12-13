@@ -5,7 +5,7 @@ const log=(...args)=>console.log(...args);
 const out=path.resolve(__dirname,'../tmp/qa');fs.mkdirSync(out,{recursive:true});
 let browser,apple;
 (async()=>{
- const online=process.env.JG_TEST_ENTRY_FILE?fs.readFileSync(process.env.JG_TEST_ENTRY_FILE,'utf8').trim().replace(/^\uFEFF/,''):'';
+ const online=process.env.JG_TEST_ENTRY||(process.env.JG_TEST_ENTRY_FILE?fs.readFileSync(process.env.JG_TEST_ENTRY_FILE,'utf8').trim().replace(/^\uFEFF/,''):'');
  if(!online)await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
  const url=online||'http://127.0.0.1:'+server.address().port;
  const chromiumHosts=process.env.JG_HOST_ENGINE==='chromium';
@@ -14,7 +14,14 @@ let browser,apple;
  const errors=[];
  async function make(i,entry=url){
   const engine=apple&&(i%2===(chromiumHosts?1:0))?apple:browser;
-  const p=await engine.newPage({viewport:{width:i%2?375:412,height:i%2?812:890},isMobile:true,hasTouch:true});
+  const mobile={viewport:{width:i%2?375:412,height:i%2?812:890},isMobile:true,hasTouch:true};
+  if(process.env.JG_TEST_APP_SHELL==='1'){
+   const ua=engine===apple
+    ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15'
+    : 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 Chrome/125.0.0.0 Mobile';
+   mobile.userAgent=ua+' JieGengMobile/1.0';
+  }
+  const context=await engine.newContext(mobile);const p=await context.newPage();
   p.on('pageerror',e=>{console.error('PAGE ERROR',i,e.message,e.stack);errors.push(e.message)});
   p.on('console',m=>{if(m.type()==='warning')console.log(i,m.text().slice(0,120))});
   p.on('response',r=>{if(new URL(r.url()).pathname==='/api'&&!r.ok())console.error('API',i,r.status())});
@@ -46,6 +53,9 @@ let browser,apple;
  const expectedInvite=new URL(url);
  expectedInvite.searchParams.set('room',code);
  assert.equal(invite,expectedInvite.href,'邀请链接应保留同一个入口并携带房间码');
+ if(process.env.JG_TEST_APP_SHELL==='1'){
+  assert.equal(await host.evaluate(()=>location.origin+room.sharePath+'?room='+seat.code),invite);
+ }
  await click(host,'close');
  const pp=[host,...await Promise.all(Array.from({length:5},(_,i)=>make(i+1,invite)))];
  await Promise.all(pp.slice(1).map(async(p,i)=>{await p.fill('#name','同学'+(i+2));assert.equal(await p.locator('#roomNo').inputValue(),code);await click(p,'join');await p.waitForSelector('.bigcode')}));
@@ -59,6 +69,7 @@ let browser,apple;
  assert(await host.evaluate(()=>isHost()&&seat.id===0&&!!state));
  assert(await pp[2].evaluate(()=>!isHost()&&state===null));
  if(apple&&!chromiumHosts&&!online)assert(await host.evaluate(()=>Object.values(links).every(l=>l.relay)));
+ if(online)await host.evaluate(()=>{state.end=Date.now()+240000;state.rev++;broadcast()});
  if(process.env.JG_TEST_OPEN_ONLY==='1'){
   const guest=pp[1];
   await guest.evaluate(()=>submit('chat',{text:'跨浏览器开房测试'}));
@@ -66,6 +77,19 @@ let browser,apple;
   assert.equal(errors.length,0);
   log('PASS browser host authority and cross-browser message');
   return;
+ }
+ if(!online&&!apple){
+  await host.evaluate(()=>{submit('forecast',{v:2});submit('pause')});
+  await host.waitForSelector('[data-op=saveTable]');
+  host.once('dialog',d=>d.accept());
+  await click(host,'saveTable');
+  assert(await host.evaluate(()=>!!readTable()));
+  await host.reload();
+  await host.waitForFunction(()=>V?.paused&&isHost(),undefined,{timeout:12000});
+  assert.equal(await host.evaluate(()=>V.p.forecasts[1]),2);
+  await host.evaluate(()=>submit('pause'));
+  await Promise.all(pp.map(p=>p.waitForFunction(()=>V&&!V.paused&&connected(room.host)||isHost()&&!!V&&!V.paused)));
+  log('PASS host refresh and local checkpoint');
  }
  await byS[3].reload();await byS[3].waitForFunction(()=>!!V,undefined,{timeout:15000});
  assert.equal(await byS[3].evaluate(()=>V.r),byR.indexOf(byS[3]));log('PASS ordinary reload retains role');
@@ -106,6 +130,21 @@ let browser,apple;
  await jump(30);
  for(const p of pp){assert.equal(await p.evaluate(()=>V.result.v),1);assert.equal(await p.evaluate(()=>V.order.length),6)}
  log('PASS 6 clients evidence, votes, private decision, 2 locks, ending');
+ if(!online&&!apple){
+  const fresh=await host.context().newPage();
+  await fresh.goto(url);await fresh.fill('#name','同学1');await click(fresh,'create');await fresh.waitForSelector('.bigcode');
+  const newCode=await fresh.locator('.bigcode').textContent();
+  const others=await Promise.all([6,5,4,3,2].map(async n=>{
+   const p=await make(n);await p.fill('#name','同学'+n);await p.fill('#roomNo',newCode);await click(p,'join');await p.waitForSelector('.bigcode');return p;
+  }));
+  const peers=[fresh,...others];
+  await Promise.all(peers.map(p=>click(p,'ready')));
+  fresh.once('dialog',d=>d.accept());await fresh.locator('[data-op=restore]').click({timeout:25000});
+  await Promise.all(peers.map(p=>p.waitForFunction(()=>V?.paused)));
+  for(const p of peers)assert(await p.evaluate(expected=>room.people[seat.id].name===expected,'同学'+(pp.indexOf(byR[await p.evaluate(()=>V.r)])+1)));
+  await click(fresh,'pause');await Promise.all(peers.map(p=>p.waitForFunction(()=>!V.paused)));
+  await Promise.all(peers.map(p=>p.close()));log('PASS new room, reordered seats, saved roles and resume');
+ }
  await host.evaluate(()=>{state=game(true);state.rev=200;broadcast()});
  await Promise.all(pp.map(p=>p.waitForFunction(()=>V.idx===0)));
  await host.waitForFunction(()=>room.people.some((p,i)=>i!==room.host&&p.rev===state.rev),undefined,{timeout:12000});

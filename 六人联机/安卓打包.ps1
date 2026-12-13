@@ -1,3 +1,4 @@
+param([string]$HostedGameDomain = "")
 $ErrorActionPreference = "Stop"
 $base=$PSScriptRoot
 $sdk = if($env:ANDROID_HOME){$env:ANDROID_HOME}else{'D:\Android\Sdk'}
@@ -12,8 +13,14 @@ New-Item -ItemType Directory -Force "$tmp\classes","$tmp\dex",$out|Out-Null
 Copy-Item -LiteralPath $src -Destination "$tmp\src" -Recurse
 Copy-Item -LiteralPath "$base\web" -Destination "$tmp\web" -Recurse
 $src="$tmp\src"
+if($HostedGameDomain -and $HostedGameDomain -cnotmatch '^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$') {
+ throw 'HostedGameDomain must be a hostname without a scheme or path.'
+}
+$javaDomain=if($HostedGameDomain){'"'+$HostedGameDomain+'"'}else{'null'}
+"package cn.jiegeng.sixtrial; final class HostedGame { static final String HOST = $javaDomain; }" |
+ Set-Content -LiteralPath "$src\HostedGame.java" -Encoding ascii
 function Check { if($LASTEXITCODE -ne 0){throw "Build failed ($LASTEXITCODE)"} }
-& "$jdk\bin\javac.exe" -encoding UTF-8 -source 8 -target 8 -classpath $jar -d "$tmp\classes" "$src\MainActivity.java"
+& "$jdk\bin\javac.exe" -encoding UTF-8 -source 8 -target 8 -classpath $jar -d "$tmp\classes" "$src\MainActivity.java" "$src\HostedGame.java"
 Check
 & "$jdk\bin\jar.exe" cf "$tmp\classes.jar" -C "$tmp\classes" .
 Check

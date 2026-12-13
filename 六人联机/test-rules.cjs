@@ -58,3 +58,18 @@ s=game();go(s,8);skill(s,1,'watch');s.flags.due=1;tick(s);assert.equal(s.flags.a
 const found=new Set();s=game();s.flags.photo=s.flags.night=s.flags.pursue=true;
 while(s.phase!=='复盘'){for(let r=0;r<6;r++)for(const [id] of view(s,r).agenda)found.add(id);advance(s)}
 assert.equal(found.size,52);console.log('PASS',count,'commands, 52 agenda IDs, 30 act cards, conditional evidence, 6 absent roles, 2-stage finale, cold & non-cold endings');
+s=game();
+send(s,1,'chat',{text:'摘录测试'});
+const message=s.chat.at(-1).id;
+send(s,2,'bookmark',{key:message});
+assert.equal(view(s,2).stars.length,1);
+assert.equal(view(s,0).stars.length,0);
+send(s,1,'recall',{mid:message});
+assert.equal(view(s,2).stars.length,0);
+send(s,3,'done');send(s,3,'unready');assert.deepEqual(s.done,[]);
+send(s,2,'forecast',{v:2});assert.equal(view(s,2).p.forecasts[1],2);
+assert(!view(s,1).p.forecasts);
+send(s,2,'chat',{text:'没事哈哈，我最近状态不太好！'});
+assert(s.flags.farewell);
+go(s,24);send(s,2,'forecast',{v:0},false);
+console.log('PASS bookmarks, recall, unready, role isolation, punctuation, forecast lock');

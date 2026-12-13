@@ -18,6 +18,11 @@ public class MainActivity extends Activity {
  WebView web;
  RoomServer hub;
  String home="file:///android_asset/index.html";
+ private boolean isCloudPage(Uri url) {
+  return HostedGame.HOST != null && "https".equals(url.getScheme())
+      && HostedGame.HOST.equals(url.getHost()) && url.getUserInfo() == null
+      && (url.getPort() == -1 || url.getPort() == 443);
+ }
  @Override public void onCreate(Bundle saved){
   super.onCreate(saved);
   getWindow().setStatusBarColor(0xff153c36);getWindow().setNavigationBarColor(0xff153c36);
@@ -30,15 +35,22 @@ public class MainActivity extends Activity {
   web.setWebViewClient(new WebViewClient(){
    public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){
     String u=req.getUrl().toString();
-    if(u.equals("jiegeng://menu")){menu();return true;}
-    return !(u.equals(home)||u.startsWith("http://127.0.0.1:8765/"));
+    if(u.equals("jiegeng://menu")){
+     if(home.equals(v.getUrl()))menu();
+     return true;
+    }
+    return !(u.equals(home)||u.startsWith("http://127.0.0.1:8765/")||isCloudPage(req.getUrl()));
    }
   });
   web.loadUrl(home);
  }
  void menu(){
-  String[] items={"开启 Wi-Fi 联机入口","加入朋友的联机入口","返回单机排练"};
-  new AlertDialog.Builder(this).setTitle("接梗 · 手机联机").setItems(items,(d,i)->{
+  String[] localOptions={"开启 Wi-Fi 联机入口","加入朋友的同网入口","返回单机排练"};
+  String[] onlineOptions={"异地联机","开启 Wi-Fi 联机入口","加入朋友的同网入口","返回单机排练"};
+  boolean cloudEnabled=HostedGame.HOST!=null;
+  new AlertDialog.Builder(this).setTitle("接梗 · 手机联机").setItems(cloudEnabled?onlineOptions:localOptions,(d,index)->{
+   if(cloudEnabled&&index==0){openCloud();return;}
+   int i=cloudEnabled?index-1:index;
    if(i==0){
     new AlertDialog.Builder(this).setTitle("仅在可信 Wi-Fi 下开启").setMessage("启动后，同网设备能加载试玩素材和房间服务。请保持本机在前台，退出应用即关闭入口。任何一部手机都可以创建游戏房间。").setPositiveButton("开启",(x,y)->startServer()).setNegativeButton("取消",null).show();
    }else if(i==1){
@@ -51,6 +63,27 @@ public class MainActivity extends Activity {
     }).setNegativeButton("取消",null).show();
    }else web.loadUrl(home);
   }).show();
+ }
+ void openCloud(){
+  EditText input=new EditText(this);
+  input.setHint("https://…/play/…");
+  input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
+  AlertDialog dialog=new AlertDialog.Builder(this).setTitle("粘贴异地联机邀请")
+      .setView(input).setPositiveButton("进入",null).setNegativeButton("取消",null)
+      .setNeutralButton("打开上次入口",(d,i)->web.loadUrl("https://"+HostedGame.HOST+"/app")).create();
+  dialog.setOnShowListener(event->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button->{
+   String raw=input.getText().toString().trim();
+   java.util.regex.Matcher address=java.util.regex.Pattern.compile("https://[^\\s]+").matcher(raw);
+   Uri link=Uri.parse(address.find()?address.group():raw);
+   String path=link.getPath();
+   if(!isCloudPage(link)||path==null||!path.matches("/play/[0-9a-f]{48}")){
+    input.setError("请粘贴《接梗》的完整异地邀请链接");
+    return;
+   }
+   dialog.dismiss();
+   web.loadUrl(link.toString());
+  }));
+  dialog.show();
  }
  void startServer(){
   new Thread(()->{try{

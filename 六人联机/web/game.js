@@ -83,6 +83,9 @@ function finish(s){
 function advance(s){
  const f=s.flags,old=s.phase,now=Date.now();
  if(old==='复盘')return;
+ if(old==='反证'&&!s.speech)s.log.push([5,'沈以未提交反证']);
+ if(old==='拍板'&&s.verdict==null)s.log.push([5,'拍板超时 · 默认不认定']);
+ if(old==='江梨确认'&&!s.j)s.log.push([5,'江梨未确认个人事实']);
  if(old==='投票'){s.votes=R.map((n,r)=>s.voters[r]||null);say(s,'票型公示\n'+s.votes.map((p,i)=>R[i]+' · '+(p?options[p.v]+(p.motion?' / '+p.motion:''):'未投')).join('\n'))}
  if(old==='拍板'&&s.verdict==null)s.verdict=3;
  if(old==='江梨确认')finish(s);
@@ -187,7 +190,7 @@ function skills(s,r){
 function withdraw(s,r,id){
  const m=[...s.club,...s.chat].find(x=>x.id===id&&x.r===r&&!x.deleted);if(!m)return false;
  if(Date.now()-m.t>30000&&id!==s.flags.half)return false;
- m.deleted=true;
+ m.deleted=true;m.text='';for(const person of s.people)if(person.stars)person.stars=person.stars.filter(k=>k!==id);
  if(id===s.flags.half){s.flags.rec=true;for(let who of s.members)if(who!==1)give(s,who,12)}
  return true;
 }
@@ -204,6 +207,17 @@ function checkAction(s,r,c){
  if(c.type==='skip'&&s.practice){advance(s);return true}
  if(l==='判词')return false;
  switch(c.type){
+ case 'bookmark':{
+  const m=s.chat.find(x=>x.id===c.key&&!x.deleted&&x.r>=0);
+  if(!m)return false;
+  const ids=p.stars??=[];
+  if(ids.includes(m.id))p.stars=ids.filter(x=>x!==m.id);
+  else{if(ids.length>=30)return false;ids.push(m.id)}
+  break}
+ case 'unready':if(s.idx>=24||!s.done.includes(r))return false;s.done=s.done.filter(i=>i!==r);break;
+ case 'forecast':
+  if(s.idx>=24||!Number.isInteger(c.v)||!options[c.v])return false;
+  (p.forecasts??={})[a]=c.v;break;
  case 'done':if(s.idx>=24)return false;if(!s.done.includes(r))s.done.push(r);if(s.done.length===6)advance(s);break;
  case 'mark':if(!agenda(s,r).some(z=>z[0]===c.key)||p.used.includes('scene'+c.key))return false;
   p.used.push('scene'+c.key);s.log.push([a,R[r]+' · 场次 '+c.key+' 自报完成']);break;
@@ -211,7 +225,7 @@ function checkAction(s,r,c){
   if(!text||(c.small&&!s.members.includes(r)))return false;
   say(s,text,r,!!c.small);if(r===4&&l==='对峙'&&c.named===4)unlock(s,4);
   if(l==='对峙'&&c.named===4&&!c.small)unlock(s,4);
-  if(r===2&&!c.small&&text==='没事哈哈,我最近状态不太好。')f.farewell=text;
+  if(r===2&&!c.small&&text.replace(/[，,。！!\s.…]/gu,'')==='没事哈哈我最近状态不太好')f.farewell=text;
   if(r===1){f['gu'+a]=true;f.directed=true}break;
  case 'pin':{
   const m=s.chat.find(x=>x.id===c.mid&&x.r!==-1&&!x.deleted);
@@ -257,6 +271,8 @@ function view(s,r){
  let special=p.special?STORY.cards[R[r]]:null;
  if(r===3&&special&&!f.rec)special=special.split('\n').filter(x=>!x.includes('要让她自己')).join('\n');
  return {r,a:s.a,roleSeats:s.roles,idx:s.idx,phase:l,remaining:Math.max(0,s.end-(s.paused||Date.now())),paused:!!s.paused,by:s.by,quick:s.quick,done:s.done,rev:s.rev,
+  stars:s.chat.filter(m=>!m.deleted&&p.stars?.includes(m.id)),
+  publicCounts:R.map((_,i)=>s.chat.filter(m=>m.a===s.a&&m.r===i&&!m.deleted).length),
   chat:s.chat.slice(l==='复盘'?0:-130).map(mask),club:s.members.includes(r)?s.club.slice(-80).map(mask):null,book,p,special,pin:f.pin,
   gray:r===0&&f.gray,agenda:agenda(s,r),actions:Object.entries(skills(s,r)).map(([k,v])=>[k,v.label]),
   flash:s.flash?{title:r===0?s.flash.title:'限时行动',remain:s.flash.end-(s.paused||Date.now()),choices:r===0?s.flash.choices:[],answered:!!s.flash.choice}:null,

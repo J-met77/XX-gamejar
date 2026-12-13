@@ -1,0 +1,15 @@
+{
+  "id": "/app",
+  "name": "接梗 · 六人联机",
+  "short_name": "接梗",
+  "lang": "zh-CN",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#153c36",
+  "background_color": "#153c36",
+  "icons": [
+    {"src":"/icons/192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"/icons/512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}
